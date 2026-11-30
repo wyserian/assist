@@ -1,7 +1,7 @@
 //! One client connection (WebSocket, or a paired device over iroh): its own dialog,
 //! working directory and job subscriptions.
 
-use std::collections::HashSet;
+use std::collections::{HashSet, VecDeque};
 use std::path::PathBuf;
 use std::sync::{Arc, PoisonError};
 use std::time::Instant;
@@ -37,7 +37,16 @@ pub(crate) struct Conn {
     /// Proactive messages.
     notices: bool,
     jobs: HashSet<JobId>,
+    /// Recent exchanges with the AI model, for its context.
+    history: VecDeque<assist_ai::Turn>,
 }
+
+/// Lines of AI conversation kept per client.
+const AI_HISTORY: usize = 10;
+/// Memory records sent with one AI request.
+const AI_MEMORY: usize = 5;
+/// Reply lines reworded at most.
+const REPHRASED: usize = 3;
 
 /// Whole protocol messages in and out, whatever carries them. `recv` must be cancel-safe:
 /// the connection loop waits on it next to other events.
@@ -106,6 +115,7 @@ pub(crate) async fn run(
         subscribed: false,
         notices: false,
         jobs: HashSet::new(),
+        history: VecDeque::new(),
     };
     let mut notices = conn.state.services.notices.subscribe();
     loop {
@@ -132,7 +142,7 @@ pub(crate) async fn run(
             Some(answer) = answers.recv() => {
                 // Answered elsewhere: handled as if this client typed it, so its jobs run
                 // in its directory and it follows them.
-                let reply = conn.converse(&answer.text, true);
+                let reply = conn.converse(&answer.text, true).await;
                 let _ = answer.reply.send(reply.clone());
                 vec![Envelope::new(Kind::Reply, HUB, &conn.peer, reply)]
             }
@@ -165,7 +175,7 @@ impl Conn {
                 Err(err) => vec![bad_request(&message, &err)],
             },
             Kind::Utterance => match message.body::<Utterance>() {
-                Ok(utterance) => vec![self.utterance(&message, &utterance)],
+                Ok(utterance) => vec![self.utterance(&message, &utterance).await],
                 Err(err) => vec![bad_request(&message, &err)],
             },
             Kind::Subscribe => match message.body::<Subscribe>() {
@@ -261,19 +271,23 @@ impl Conn {
             ));
     }
 
-    fn utterance(&mut self, message: &Envelope, utterance: &Utterance) -> Envelope {
-        let reply = self.converse(&utterance.text, utterance.speaker_verified);
+    async fn utterance(&mut self, message: &Envelope, utterance: &Utterance) -> Envelope {
+        let reply = self
+            .converse(&utterance.text, utterance.speaker_verified)
+            .await;
         message.answer(Kind::Reply, HUB, reply)
     }
 
-    /// Runs `text` through this client's dialog, starts the resulting jobs and publishes
-    /// the question it now waits on, if any. `vouched`: see `Dialog::handle_vouched`.
-    pub(crate) fn converse(&mut self, text: &str, vouched: bool) -> Reply {
+    /// Runs `text` through this client's dialog (and the AI model, when it matched no
+    /// command), starts the resulting jobs and publishes the question it now waits on, if
+    /// any. `vouched`: see `Dialog::handle_vouched`.
+    pub(crate) async fn converse(&mut self, text: &str, vouched: bool) -> Reply {
         let engine = self.state.services.engine.get();
         self.dialog.use_engine(Arc::clone(&engine));
         let reply = self
             .dialog
             .handle_vouched(&self.principal, text, vouched, Instant::now());
+        let reply = self.with_ai(&engine, text, reply).await;
         if let Some(missed) = &reply.missed {
             self.state.services.store.record_miss(missed);
         }
@@ -301,6 +315,141 @@ impl Conn {
             }
         }
         answer
+    }
+
+    /// With an AI model: a sentence no command matched goes to it, and its answer replaces
+    /// "sorry" (a proposed command or memory goes back through the dialog, which asks);
+    /// plain replies may be reworded in the persona's voice.
+    async fn with_ai(
+        &mut self,
+        engine: &assist_core::dialog::Engine,
+        text: &str,
+        reply: assist_core::dialog::Reply,
+    ) -> assist_core::dialog::Reply {
+        let Some(ai) = self.state.services.ai.clone() else {
+            return reply;
+        };
+        let config = engine.config();
+        let persona = assist_ai::Persona {
+            name: config.persona.name.clone(),
+            address: config.persona.address.clone(),
+        };
+        if reply.missed.is_none() {
+            return self
+                .reworded(&ai, &persona, reply, config.ai.rephrase)
+                .await;
+        }
+        let memory = if config.ai.memory {
+            let (data, query) = (self.state.services.data_dir.clone(), text.to_owned());
+            tokio::task::spawn_blocking(move || {
+                assist_core::memory::matching(&data, &query)
+                    .into_iter()
+                    .take(AI_MEMORY)
+                    .map(|record| record.sentence())
+                    .collect()
+            })
+            .await
+            .unwrap_or_default()
+        } else {
+            Vec::new()
+        };
+        self.audit_ai(&ai, memory.len());
+        let history: Vec<_> = self.history.iter().cloned().collect();
+        let answer = match ai
+            .converse(&persona, &engine.ai_menu(), &memory, &history, text)
+            .await
+        {
+            Ok(answer) => answer,
+            Err(why) => {
+                println!("AI: {why}");
+                return reply;
+            }
+        };
+        self.remember_turn(text, &answer.say);
+        let proposal = match (&answer.command, &answer.remember) {
+            (Some((command, slots)), _) => Some(engine.ai_proposal(command, slots)),
+            (None, Some(fact)) => {
+                let slots = std::collections::BTreeMap::from([("text".to_owned(), fact.clone())]);
+                Some(engine.ai_proposal("remember", &slots))
+            }
+            (None, None) => None,
+        };
+        let mut next = match proposal {
+            Some(Ok(plan)) => self.dialog.suggest(plan, Instant::now()),
+            Some(Err(why)) => {
+                println!("AI: {why}");
+                self.dialog.clear();
+                assist_core::dialog::Reply::default()
+            }
+            None => {
+                self.dialog.clear();
+                assist_core::dialog::Reply::default()
+            }
+        };
+        if !answer.say.is_empty() {
+            next.say.insert(0, answer.say);
+        }
+        if next.say.is_empty() {
+            return reply;
+        }
+        next.missed = reply.missed;
+        next
+    }
+
+    /// `reply` reworded in the persona's voice when `[ai] rephrase` is on; a question is
+    /// left as it is, so what the owner confirms is exactly what runs.
+    async fn reworded(
+        &self,
+        ai: &assist_ai::Ai,
+        persona: &assist_ai::Persona,
+        mut reply: assist_core::dialog::Reply,
+        rephrase: bool,
+    ) -> assist_core::dialog::Reply {
+        if !rephrase || self.dialog.is_waiting() {
+            return reply;
+        }
+        for line in reply.say.iter_mut().take(REPHRASED) {
+            *line = ai.rephrase(persona, line).await;
+        }
+        reply
+    }
+
+    fn remember_turn(&mut self, said: &str, answered: &str) {
+        for turn in [
+            assist_ai::Turn {
+                owner: true,
+                text: said.to_owned(),
+            },
+            assist_ai::Turn {
+                owner: false,
+                text: answered.to_owned(),
+            },
+        ] {
+            if self.history.len() == AI_HISTORY {
+                self.history.pop_front();
+            }
+            self.history.push_back(turn);
+        }
+    }
+
+    /// A request to a cloud model is audited (PLAN.md section 3.17), without its text.
+    fn audit_ai(&self, ai: &assist_ai::Ai, memory: usize) {
+        if !ai.is_cloud() {
+            return;
+        }
+        if let Some(audit) = &self.state.services.audit {
+            audit.record(assist_core::audit::AuditRecord {
+                ts: assist_proto::now_ms(),
+                event: "ai_request".to_owned(),
+                job: 0,
+                command: "ai".to_owned(),
+                title: format!("{} with {memory} memory record(s)", ai.host()),
+                source: self.principal.source.clone(),
+                user: self.principal.user.clone(),
+                trust: self.principal.trust.as_str().to_owned(),
+                error: None,
+            });
+        }
     }
 
     /// The update to send for a scheduler event, if this connection wants it.

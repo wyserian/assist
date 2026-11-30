@@ -280,11 +280,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "assist-ai"
+version = "0.8.0"
+dependencies = [
+ "assist-core",
+ "reqwest",
+ "rustls",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "assist-cli"
 version = "0.8.0"
 dependencies = [
  "anyhow",
  "assist-actions",
+ "assist-ai",
  "assist-core",
  "assist-net",
  "assist-proto",
@@ -373,6 +386,7 @@ dependencies = [
 name = "assist-server"
 version = "0.8.0"
 dependencies = [
+ "assist-ai",
  "assist-core",
  "assist-net",
  "assist-proto",

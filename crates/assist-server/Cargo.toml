@@ -21,6 +21,7 @@ assist-core.workspace = true
 assist-net.workspace = true
 assist-proto.workspace = true
 assist-telegram.workspace = true
+assist-ai.workspace = true
 axum.workspace = true
 getrandom.workspace = true
 iroh.workspace = true

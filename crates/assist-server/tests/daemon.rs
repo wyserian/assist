@@ -110,6 +110,11 @@ async fn start(name: &str) -> Daemon {
 
 /// A daemon with config `toml`.
 async fn start_with(name: &str, toml: &str) -> Daemon {
+    start_full(name, toml, None).await
+}
+
+/// A daemon with config `toml` and, if given, an AI model.
+async fn start_full(name: &str, toml: &str, ai: Option<assist_ai::Ai>) -> Daemon {
     let dir = std::env::temp_dir().join(format!("assist-daemon-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let config = Arc::new(Config::from_toml(toml).unwrap());
@@ -162,6 +167,7 @@ async fn start_with(name: &str, toml: &str) -> Daemon {
         notices: notices.clone(),
         inbox: assist_core::notifications::Inbox::default(),
         telegram: None,
+        ai,
         scheduler,
         engine,
         store,
@@ -1160,4 +1166,66 @@ async fn a_mirrored_notification_is_announced_and_kept() {
         }
     };
     assert_eq!(notice.text, "WhatsApp, Priye: on my way");
+}
+
+/// An OpenAI-style chat service on loopback that answers with `answers`, in order.
+async fn fake_model(answers: Vec<&'static str>) -> String {
+    let queue = Arc::new(Mutex::new(
+        answers
+            .into_iter()
+            .collect::<std::collections::VecDeque<_>>(),
+    ));
+    let app = axum::Router::new().route(
+        "/v1/chat/completions",
+        axum::routing::post(move || {
+            let queue = Arc::clone(&queue);
+            async move {
+                let content = queue.lock().unwrap().pop_front().unwrap_or("{}");
+                axum::Json(serde_json::json!({
+                    "choices": [{ "message": { "role": "assistant", "content": content } }]
+                }))
+            }
+        }),
+    );
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    tokio::spawn(async move { axum::serve(listener, app).await });
+    format!("http://127.0.0.1:{port}/v1")
+}
+
+#[tokio::test]
+async fn the_ai_answers_unmatched_sentences_and_its_proposals_ask_first() {
+    let url = fake_model(vec![
+        r#"{"say": "Hello, I am here.", "command": null}"#,
+        r#"{"say": "Turning it down.", "command": "set_volume", "slots": {"level": "30"}}"#,
+        r#"{"say": "Sure.", "command": "shell", "slots": {"command": "rm -rf /"}}"#,
+    ])
+    .await;
+    let ai = assist_ai::Ai::new(&url, "test", None, Duration::from_secs(10)).unwrap();
+    let daemon = start_full("ai", "", Some(ai)).await;
+    let mut cli = connect(daemon.port, &bearer(&daemon)).await.unwrap();
+    let say = |text: &str| Utterance {
+        text: text.to_owned(),
+        speaker_verified: false,
+    };
+
+    send(&mut cli, Kind::Utterance, say("how are you today")).await;
+    let chat: Reply = recv_reply(&mut cli).await;
+    assert_eq!(chat.say, ["Hello, I am here."]);
+    assert!(!chat.waiting && chat.jobs.is_empty());
+
+    // A proposed command is read back and runs only on yes, though it would not ask typed.
+    send(&mut cli, Kind::Utterance, say("it is too loud in here")).await;
+    let asked: Reply = recv_reply(&mut cli).await;
+    assert!(asked.waiting && asked.jobs.is_empty(), "{asked:?}");
+    assert_eq!(asked.say[0], "Turning it down.");
+    send(&mut cli, Kind::Utterance, say("yes")).await;
+    let started: Reply = recv_reply(&mut cli).await;
+    assert_eq!(started.jobs.len(), 1, "{started:?}");
+
+    // A command it may not use is dropped; only its words remain.
+    send(&mut cli, Kind::Utterance, say("clean up my disk")).await;
+    let refused: Reply = recv_reply(&mut cli).await;
+    assert_eq!(refused.say, ["Sure."]);
+    assert!(!refused.waiting && refused.jobs.is_empty());
 }

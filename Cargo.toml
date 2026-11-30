@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/assist-proto", "crates/assist-core", "crates/assist-actions", "crates/assist-server", "crates/assist-cli", "crates/assist-voice", "crates/assist-ffi", "crates/assist-net", "crates/assist-telegram"]
+members = ["crates/assist-proto", "crates/assist-core", "crates/assist-actions", "crates/assist-server", "crates/assist-cli", "crates/assist-voice", "crates/assist-ffi", "crates/assist-net", "crates/assist-telegram", "crates/assist-ai"]
 
 [workspace.package]
 version = "0.8.0"
@@ -19,6 +19,7 @@ assist-server = { path = "crates/assist-server" }
 assist-core = { path = "crates/assist-core" }
 assist-net = { path = "crates/assist-net" }
 assist-telegram = { path = "crates/assist-telegram" }
+assist-ai = { path = "crates/assist-ai" }
 assist-proto = { path = "crates/assist-proto" }
 assist-voice = { path = "crates/assist-voice" }
 clap = { version = "4", features = ["derive"] }

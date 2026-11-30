@@ -55,6 +55,8 @@ Version 0.8.0. Pre-release: the desktop, the phone app, the link between them an
   computer and the phone makes the call. A phone that is away is woken by push.
 - **Telegram.** Talk to assist from anywhere through your own Telegram bot (shell stays off
   unless you allow it), and let it send and read messages as you from your own account.
+- **Optional AI.** A local (Ollama) or cloud model answers what no phrase matches and may
+  propose a command or a memory, which always asks first. Off by default.
 - **Dashboard.** A local web page with chat, jobs, pending confirmations, memory, autopilot,
   secrets, commands, settings, audit log, paired devices and connected clients.
 
@@ -137,6 +139,7 @@ The full list is in [docs/commands.md](docs/commands.md).
 | [Dashboard](docs/dashboard.md) | The web control panel, tab by tab |
 | [Android app](docs/android.md) | Building, installing, permissions and using the phone app |
 | [Devices](docs/devices.md) | Pairing the phone, running phone commands from the computer, push wake-ups |
+| [AI](docs/ai.md) | The optional AI model: chat, proposals, memory suggestions |
 | [Telegram](docs/telegram.md) | The Telegram bot, and your own Telegram account |
 | [Security](docs/security.md) | Trust levels, confirmations, policy, secrets, audit log, network |
 | [Development](docs/development.md) | Workspace, build recipes, tests, code rules, contributing |

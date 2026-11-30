@@ -70,6 +70,8 @@ pub struct Services {
     pub inbox: assist_core::notifications::Inbox,
     /// The owner's Telegram account, if this daemon offers it.
     pub telegram: Option<assist_telegram::Telegram>,
+    /// The AI model, when `[ai] enabled`.
+    pub ai: Option<assist_ai::Ai>,
     /// The user phrase file that `phrases.add` writes to.
     pub user_phrases: Option<PathBuf>,
     /// The config file that `settings.set` edits.

@@ -375,7 +375,7 @@ async fn dispatch(conn: &mut Conn, method: &str, params: Value) -> Result<RpcRes
             require_local(conn)?;
             let answer: DialogAnswer = parse(params)?;
             if answer.client == conn.id {
-                return Ok(RpcResult::ok(conn.converse(&answer.text, true)));
+                return Ok(RpcResult::ok(conn.converse(&answer.text, true).await));
             }
             let reply = conn
                 .state

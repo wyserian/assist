@@ -31,7 +31,7 @@ Every request carries where it came from and a trust level:
 | `local` | The CLI with the token, the dashboard, the phone app used on the phone itself |
 | `owner_remote` | A paired device acting on the computer, the computer's requests on the phone, an allowed Telegram user |
 | `voice` | A microphone: anyone in the room, a TV included |
-| `untrusted` | Content: OCR, transcripts, messages, web pages, later LLM proposals and webhooks |
+| `untrusted` | Content: OCR, transcripts, messages, web pages, AI model proposals |
 | `autopilot` | Autopilot goals, running with nobody watching |
 
 A client can lower its own trust (`assist listen` asks for `voice`), never raise it.
@@ -113,6 +113,16 @@ or deletion breaks the chain. Secrets are redacted. View it in the dashboard's A
   all have limits.
 - GPL programs (speech-dispatcher, ffmpeg builds) run as separate processes, never linked.
 
+## The AI model
+
+- Off by default (`[ai] enabled`). It only proposes: every proposed command is read back and
+  runs only on your yes, even one that would not ask when typed.
+- It may propose only commands without the `shell` capability and not denied to
+  `untrusted`; a memory suggestion is a `remember` you confirm.
+- It never sees secrets; with `memory = true` it gets at most 5 matching memory records.
+- A cloud model must be reached over https; every request to it is audited (host and number
+  of records, not the text).
+
 ## Memory and privacy
 
 - Your own Telegram login (`assist telegram login`) is kept in `telegram.session`,
@@ -125,6 +135,8 @@ or deletion breaks the chain. Secrets are redacted. View it in the dashboard's A
   forgotten one by one or all at once.
 - The voiceprint stays in the data directory.
 - Voice is processed on the device; the voice models are downloaded only after you agree.
+- With a cloud AI model, unmatched sentences, the conversation's last lines and the matching
+  memory records go to that service.
 - Network traffic: the iroh link between your devices (end-to-end encrypted, possibly through
   n0's relays), the ntfy push (empty messages), the Telegram Bot API when the bot is on (your
   messages and replies pass through Telegram), web searches you ask for and model downloads.

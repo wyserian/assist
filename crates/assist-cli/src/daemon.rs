@@ -49,6 +49,7 @@ pub async fn run(paths: Paths) -> Result<()> {
         notices: notices.clone(),
         inbox: assistant.inbox.clone(),
         telegram: Some(assistant.telegram.clone()),
+        ai: start_ai(&assistant).await,
         store: assistant.store.clone(),
         audit: Some(assistant.audit.clone()),
         secrets: assistant.secrets.clone(),
@@ -111,6 +112,44 @@ pub async fn run(paths: Paths) -> Result<()> {
     }
     assistant.shutdown().await;
     result.context("server failed")
+}
+
+/// The AI model from `[ai]`, with its API key from the secret it names; `None` when off or
+/// misconfigured (the daemon runs without it and says why).
+async fn start_ai(assistant: &Assistant) -> Option<assist_ai::Ai> {
+    let config = &assistant.config.ai;
+    if !config.enabled {
+        return None;
+    }
+    let key = match (config.key.trim(), assistant.secrets.clone()) {
+        ("", _) => None,
+        (name, Some(secrets)) => {
+            let name = name.to_owned();
+            tokio::task::spawn_blocking(move || secrets.get(&name))
+                .await
+                .ok()
+                .and_then(Result::ok)
+                .flatten()
+        }
+        (_, None) => None,
+    };
+    if !config.key.trim().is_empty() && key.is_none() {
+        println!(
+            "AI is off: set the API key with: assist secret set {}",
+            config.key.trim()
+        );
+        return None;
+    }
+    match assist_ai::Ai::new(&config.url, &config.model, key, config.timeout) {
+        Ok(ai) => {
+            println!("AI is on: {} at {}.", config.model, ai.host());
+            Some(ai)
+        }
+        Err(why) => {
+            println!("AI is off: {why}");
+            None
+        }
+    }
 }
 
 /// The network for paired devices (PLAN.md section 3.13); without it the daemon still serves

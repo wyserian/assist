@@ -36,6 +36,7 @@ Durations are a number with `s`, `m`, `h` or `d`: `30s`, `10m`, `2h`, `1d`.
 | [`[sources.telegram]`](#sourcestelegram) | The Telegram bot |
 | [`[webhooks]`](#webhooks) | HTTP calls that start saved pipes |
 | [`[notifications]`](#notifications) | Which phone apps' notifications assist sees |
+| [`[ai]`](#ai) | The optional AI model |
 | [`[[schedules]]`](#schedules-triggers-proactive-autopilot) | Timed saved pipes |
 | [`[[triggers]]`](#schedules-triggers-proactive-autopilot) | Saved pipes on facts or folder changes |
 | [`[proactive]`](#schedules-triggers-proactive-autopilot) | Messages it sends unasked |
@@ -267,6 +268,31 @@ the default is none, so one-time codes and bank messages stay out unless you lis
 | `mirror` | `true` | Also send them to the paired computer while connected |
 
 See [android.md](android.md#notifications).
+
+## [ai]
+
+```toml
+[ai]
+enabled = false
+url = "http://localhost:11434/v1"
+model = "llama3.2:3b"
+key = ""
+timeout = "60s"
+rephrase = false
+memory = true
+```
+
+| Key | Default | What |
+| --- | --- | --- |
+| `enabled` | `false` | Send sentences no phrase matched to the model |
+| `url` | `http://localhost:11434/v1` | An OpenAI-compatible API base: https, or http on this machine |
+| `model` | `llama3.2:3b` | The model name |
+| `key` | `""` | The secret with the API key; empty for none |
+| `timeout` | `60s` | Longest wait for one answer |
+| `rephrase` | `false` | Reword plain replies in the persona's voice |
+| `memory` | `true` | Send the matching memory records (at most 5) with a request |
+
+See [ai.md](ai.md).
 
 ## Schedules, triggers, proactive, autopilot
 

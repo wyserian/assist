@@ -89,6 +89,46 @@ pub struct Config {
     /// The phone's notifications assist may see.
     #[serde(default)]
     pub notifications: NotificationsConfig,
+    /// The optional AI model.
+    #[serde(default)]
+    pub ai: AiConfig,
+}
+
+/// `[ai]`: an optional AI model behind any OpenAI-compatible chat API (PLAN.md section
+/// 3.17). Off by default. It only proposes; the dialog asks before anything runs.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct AiConfig {
+    /// Sends sentences no command matched to the model.
+    pub enabled: bool,
+    /// The API base, e.g. `http://localhost:11434/v1` (Ollama) or a cloud service's.
+    pub url: String,
+    /// The model name, e.g. `llama3.2:3b`.
+    pub model: String,
+    /// The secret with the API key; empty for none (Ollama).
+    pub key: String,
+    /// How long one answer may take.
+    #[serde(deserialize_with = "duration")]
+    pub timeout: Duration,
+    /// Rewords plain replies in the persona's voice; numbers and quoted text are kept, and
+    /// questions are never reworded.
+    pub rephrase: bool,
+    /// Sends the few memory records that match a request along with it.
+    pub memory: bool,
+}
+
+impl Default for AiConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            url: "http://localhost:11434/v1".to_owned(),
+            model: "llama3.2:3b".to_owned(),
+            key: String::new(),
+            timeout: Duration::from_secs(60),
+            rephrase: false,
+            memory: true,
+        }
+    }
 }
 
 /// `[notifications]` (phone): which apps' notifications assist sees; none by default, so

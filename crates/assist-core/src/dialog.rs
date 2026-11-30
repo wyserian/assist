@@ -297,6 +297,82 @@ impl Engine {
         })
     }
 
+    /// The commands an AI model may propose (PLAN.md section 3.17): this device's commands
+    /// with phrases, minus shell commands and scripts, minus what the policy denies an
+    /// untrusted source. Each comes with its slots and an example phrase for the prompt.
+    pub fn ai_menu(&self) -> Vec<AiCommand> {
+        let untrusted = ai_principal();
+        self.phrases
+            .commands()
+            .filter(|(name, _)| self.ai_allowed(&untrusted, name))
+            .map(|(name, spec)| AiCommand {
+                name: name.to_owned(),
+                slots: spec.slots.clone(),
+                example: spec.phrases.first().cloned().unwrap_or_default(),
+            })
+            .collect()
+    }
+
+    fn ai_allowed(&self, untrusted: &Principal, command: &str) -> bool {
+        let Some(info) = self.commands.get(command) else {
+            return false;
+        };
+        if info.capabilities.contains(&Capability::Shell) {
+            return false;
+        }
+        let plan = Plan {
+            command: command.to_owned(),
+            slots: BTreeMap::new(),
+            typed: false,
+        };
+        self.decision(untrusted, &plan)
+            .is_some_and(|decision| decision != Decision::Deny)
+    }
+
+    /// An AI model's proposal as a plan, or why it cannot be one: a command from
+    /// [`Engine::ai_menu`] (or `remember`, for a memory suggestion the owner confirms), only
+    /// its declared slots, list values resolved to their config keys, text bounded.
+    pub fn ai_proposal(
+        &self,
+        command: &str,
+        slots: &BTreeMap<String, String>,
+    ) -> Result<Plan, String> {
+        let memory = command == "remember" && self.commands.contains_key(command);
+        if !memory && !self.ai_allowed(&ai_principal(), command) {
+            return Err(format!("the AI proposed {command:?}, which it may not use"));
+        }
+        let declared = self.matcher.slots(command).cloned().unwrap_or_default();
+        let mut resolved = BTreeMap::new();
+        for (slot, value) in slots {
+            let value = value.trim();
+            if value.is_empty() {
+                continue;
+            }
+            let Some(kind) = declared.get(slot) else {
+                return Err(format!("the AI gave {command} an unknown slot {slot:?}"));
+            };
+            let value: String = value.chars().take(MAX_AI_SLOT).collect();
+            let value = match kind {
+                SlotType::Text => value,
+                SlotType::Number => parse_number(&normalize(&value))
+                    .ok_or_else(|| format!("the AI gave {slot} a value that is not a number"))?
+                    .to_string(),
+                SlotType::List(list) => self
+                    .matcher
+                    .candidates(list, &normalize(&value))
+                    .into_iter()
+                    .next()
+                    .ok_or_else(|| format!("no {slot} called {value:?}"))?,
+            };
+            resolved.insert(slot.clone(), value);
+        }
+        Ok(Plan {
+            command: command.to_owned(),
+            slots: resolved,
+            typed: false,
+        })
+    }
+
     /// The fully resolved action as one line, for confirmation and logs.
     pub fn readback(&self, plan: &Plan) -> String {
         if plan.command == SHELL {
@@ -727,6 +803,29 @@ impl Plan {
     }
 }
 
+/// Longest slot value an AI proposal may give.
+const MAX_AI_SLOT: usize = 500;
+
+/// Who an AI proposal counts as for the policy: untrusted (PLAN.md section 3.4).
+fn ai_principal() -> Principal {
+    Principal {
+        source: "ai".to_owned(),
+        user: "model".to_owned(),
+        trust: Trust::Untrusted,
+    }
+}
+
+/// A command an AI model may propose, for its prompt.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AiCommand {
+    /// The command, e.g. `send_sms`.
+    pub name: String,
+    /// Slot name -> type (`text`, `number`, `list:contacts`).
+    pub slots: BTreeMap<String, String>,
+    /// One way of saying it.
+    pub example: String,
+}
+
 /// What the dialog wants done after one input.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Reply {
@@ -883,6 +982,40 @@ impl Dialog {
         }
         self.deadline = self.is_waiting().then(|| now + ANSWER_TIMEOUT);
         reply
+    }
+
+    /// A plan proposed from outside the matcher (an AI model), always read back and asked:
+    /// it runs only on the owner's yes, never on the policy's allow. Refused when the policy
+    /// denies it to this conversation's owner.
+    pub fn suggest(&mut self, plan: Plan, now: Instant) -> Reply {
+        let mut reply = Reply::default();
+        self.reset();
+        let mut pipe: Pipe = plan.into();
+        if let Err(line) = self.engine.freeze_previews(&mut pipe) {
+            reply.say.push(line);
+            return reply;
+        }
+        match self.engine.pipe_decision(&self.owner, &pipe) {
+            None => reply.say.push(self.engine.say(Line::Unavailable, &[])),
+            Some(Decision::Deny) => {
+                let line = self
+                    .engine
+                    .say(Line::NotAllowed, &[("source", &self.owner.source)]);
+                reply.say.push(line);
+            }
+            Some(Decision::Allow | Decision::Confirm) => {
+                reply.say.extend(self.engine.preview_lines(&pipe));
+                reply.say.push(self.engine.confirm_question(&pipe));
+                self.state = State::Confirming { pipe, intent: None };
+                self.deadline = Some(now + ANSWER_TIMEOUT);
+            }
+        }
+        reply
+    }
+
+    /// Drops the question the dialog waits on, without a reply (an AI answer replaced it).
+    pub fn clear(&mut self) {
+        self.reset();
     }
 
     fn reset(&mut self) {
@@ -1307,6 +1440,52 @@ alert = { run = "run build | save errors.txt" }
         let config = Arc::new(Config::from_toml(CONFIG).unwrap());
         let phrases = PhraseSet::default_en().unwrap();
         Arc::new(Engine::new(config, &phrases, device(commands, offer_shell)).unwrap())
+    }
+
+    #[test]
+    fn the_ai_may_only_propose_safe_commands_and_they_always_ask() {
+        let mut all = commands();
+        all.insert(
+            "record".to_owned(),
+            CommandInfo {
+                capabilities: vec![C::Record],
+                owner_defined: false,
+                pipe: PipeShape::NONE,
+            },
+        );
+        let engine = engine(false, all);
+        let menu: Vec<String> = engine.ai_menu().into_iter().map(|c| c.name).collect();
+        assert!(menu.contains(&"open_app".to_owned()), "{menu:?}");
+        assert!(menu.contains(&"send_sms".to_owned()));
+        for refused in [SHELL, "run_script", "record"] {
+            assert!(!menu.contains(&refused.to_owned()), "{refused} in {menu:?}");
+            assert!(engine.ai_proposal(refused, &BTreeMap::new()).is_err());
+        }
+        let slots = |pairs: &[(&str, &str)]| -> BTreeMap<String, String> {
+            pairs
+                .iter()
+                .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+                .collect()
+        };
+        assert!(engine
+            .ai_proposal("open_app", &slots(&[("colour", "red")]))
+            .is_err());
+        assert!(engine
+            .ai_proposal("open_app", &slots(&[("app", "photoshop")]))
+            .is_err());
+        let plan = engine
+            .ai_proposal("open_app", &slots(&[("app", "Firefox")]))
+            .unwrap();
+        assert_eq!(plan.slots.get("app").map(String::as_str), Some("firefox"));
+
+        // Opening an app needs no question when typed, but a proposal always asks.
+        let owner = Principal::local("cli");
+        let mut dialog = Dialog::new(Arc::clone(&engine), owner.clone());
+        let now = Instant::now();
+        let asked = dialog.suggest(plan, now);
+        assert!(asked.run.is_empty() && dialog.is_waiting(), "{asked:?}");
+        let yes = dialog.handle(&owner, "yes", now);
+        assert_eq!(yes.run.len(), 1);
     }
 
     /// Runs `lines` through one dialog: `>` input, `<` reply, `!` scheduled plan.

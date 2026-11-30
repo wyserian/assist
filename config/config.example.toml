@@ -125,6 +125,16 @@ speaker_threshold = 0.35
 # enabled = true
 # allowed_user_ids = [123456789]
 
+# An optional AI model for sentences no phrase matches: it chats, or proposes a command or a
+# memory, which is read back and runs only on your yes. Any OpenAI-compatible API: Ollama
+# here, or a cloud service with key = "<secret name>" (assist secret set <name>). Off by
+# default:
+#
+# [ai]
+# enabled = true
+# url = "http://localhost:11434/v1"
+# model = "llama3.2:3b"
+
 # Reword any reply; keys and defaults are in config/phrases/en/replies.toml.
 [replies]
 cancelled = "Stopped, {address}."

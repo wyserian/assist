@@ -25,6 +25,7 @@ assist-net.workspace = true
 assist-proto.workspace = true
 assist-server.workspace = true
 assist-telegram.workspace = true
+assist-ai.workspace = true
 assist-voice = { workspace = true, optional = true }
 clap.workspace = true
 directories.workspace = true
