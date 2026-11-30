@@ -42,6 +42,7 @@ pub async fn run(paths: Paths) -> Result<()> {
     let nodes = start_nodes(paths.data(), Arc::clone(&assistant.devices)).await;
     let endpoint = nodes.as_ref().map(|nodes| nodes.endpoint.clone());
     let notices = tokio::sync::broadcast::channel(NOTICE_QUEUE).0;
+    let ai = start_ai(&assistant).await;
     let services = Services {
         scheduler: assistant.scheduler.clone(),
         engine: assistant.engine.clone(),
@@ -49,7 +50,7 @@ pub async fn run(paths: Paths) -> Result<()> {
         notices: notices.clone(),
         inbox: assistant.inbox.clone(),
         telegram: Some(assistant.telegram.clone()),
-        ai: start_ai(&assistant).await,
+        ai: ai.clone(),
         store: assistant.store.clone(),
         audit: Some(assistant.audit.clone()),
         secrets: assistant.secrets.clone(),
@@ -69,6 +70,7 @@ pub async fn run(paths: Paths) -> Result<()> {
             config: assistant.config.clone(),
             data: paths.data().clone(),
             notices: notices.clone(),
+            ai,
         },
     );
     proactive::start(

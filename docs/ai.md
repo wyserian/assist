@@ -78,6 +78,24 @@ Okay, I'll remember that.
 - It works in the dashboard chat, `assist run`, `assist listen`, the Telegram bot and from a
   paired phone. It does not run in `assist shell`, which has no daemon.
 
+## Autopilot planning
+
+An autopilot goal can let the model plan its steps instead of running a saved pipe:
+
+```toml
+[[autopilot.goals]]
+name = "quiet-nights"
+objective = "At night, turn the volume down"
+plan = true
+trigger = { at = "23:00" }
+allow = ["set_volume"]
+expires = "2026-12-31"
+```
+
+Each time it fires, the model proposes up to 5 steps from the goal's `allow` list. A step
+outside the list, or one that would need a confirmation, pauses the goal and tells you why.
+See [automation.md](automation.md#autopilot).
+
 ## Persona rephrasing
 
 ```toml

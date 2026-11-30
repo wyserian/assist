@@ -500,24 +500,74 @@ impl Engine {
             .saved_pipe(&goal.run)
             .map_err(|(line, text)| self.say(line, &[("text", &text)]))?;
         for plan in pipe.stages.iter().chain(&pipe.on_error) {
-            if !goal.allow.contains(&plan.command) {
-                return Err(format!("{} is not in the goal's allow list", plan.command));
-            }
-            let info = self
-                .commands
-                .get(&plan.command)
-                .ok_or_else(|| format!("{} is not available on this device", plan.command))?;
-            let granted_script = info.owner_defined && info.capabilities == [Capability::Shell];
-            match self.decision(principal, plan) {
-                Some(Decision::Allow) => {}
-                Some(Decision::Deny) if granted_script => {}
-                Some(Decision::Confirm) => {
-                    return Err(format!("{} needs a confirmation", plan.command));
-                }
-                _ => return Err(format!("{} is not allowed for autopilot", plan.command)),
-            }
+            self.goal_allows(&goal.allow, principal, plan)?;
         }
         Ok(Some(pipe))
+    }
+
+    /// The commands goal `name` may plan with: the AI menu within its `allow`.
+    pub fn goal_menu(&self, name: &str) -> Vec<AiCommand> {
+        let allow = self
+            .config
+            .autopilot
+            .goals
+            .iter()
+            .find(|g| g.name == name)
+            .map(|g| g.allow.clone())
+            .unwrap_or_default();
+        self.ai_menu()
+            .into_iter()
+            .filter(|command| allow.contains(&command.name))
+            .collect()
+    }
+
+    /// The AI model's plan for goal `name` as plans to run, or why it may not run: each step
+    /// is a valid proposal, in the goal's `allow`, and allowed for `principal` (autopilot
+    /// trust) without a confirmation.
+    pub fn goal_steps(
+        &self,
+        name: &str,
+        principal: &Principal,
+        steps: &[(String, BTreeMap<String, String>)],
+    ) -> Result<Vec<Plan>, String> {
+        let goal = self
+            .config
+            .autopilot
+            .goals
+            .iter()
+            .find(|g| g.name == name)
+            .ok_or_else(|| format!("no goal named {name}"))?;
+        steps
+            .iter()
+            .map(|(command, slots)| {
+                let plan = self.ai_proposal(command, slots)?;
+                self.goal_allows(&goal.allow, principal, &plan)?;
+                Ok(plan)
+            })
+            .collect()
+    }
+
+    /// Whether a goal with `allow` may run `plan` with nobody there to confirm it.
+    fn goal_allows(
+        &self,
+        allow: &[String],
+        principal: &Principal,
+        plan: &Plan,
+    ) -> Result<(), String> {
+        if !allow.contains(&plan.command) {
+            return Err(format!("{} is not in the goal's allow list", plan.command));
+        }
+        let info = self
+            .commands
+            .get(&plan.command)
+            .ok_or_else(|| format!("{} is not available on this device", plan.command))?;
+        let granted_script = info.owner_defined && info.capabilities == [Capability::Shell];
+        match self.decision(principal, plan) {
+            Some(Decision::Allow) => Ok(()),
+            Some(Decision::Deny) if granted_script => Ok(()),
+            Some(Decision::Confirm) => Err(format!("{} needs a confirmation", plan.command)),
+            _ => Err(format!("{} is not allowed for autopilot", plan.command)),
+        }
     }
 
     /// A saved pipe's `if` when the current facts do not meet it.
@@ -1486,6 +1536,71 @@ alert = { run = "run build | save errors.txt" }
         assert!(asked.run.is_empty() && dialog.is_waiting(), "{asked:?}");
         let yes = dialog.handle(&owner, "yes", now);
         assert_eq!(yes.run.len(), 1);
+    }
+
+    #[test]
+    fn a_planned_goal_runs_only_allowed_steps_that_need_no_question() {
+        let toml = format!(
+            "{CONFIG}
+[ai]
+enabled = true
+
+[autopilot]
+enabled = true
+
+             [[autopilot.goals]]
+name = \"tidy\"
+objective = \"keep things quiet\"
+plan = true
+             trigger = {{ at = \"02:00\" }}
+allow = [\"set_volume\", \"search\", \"save\"]
+             expires = \"2099-01-01\"
+"
+        );
+        let config = Arc::new(Config::from_toml(&toml).unwrap());
+        let phrases = PhraseSet::default_en().unwrap();
+        let engine = Engine::new(config, &phrases, device(commands(), false)).unwrap();
+        let menu: Vec<String> = engine
+            .goal_menu("tidy")
+            .into_iter()
+            .map(|c| c.name)
+            .collect();
+        assert_eq!(menu, ["search", "set_volume"]);
+        let autopilot = Principal {
+            source: "autopilot:tidy".to_owned(),
+            user: "owner".to_owned(),
+            trust: Trust::Autopilot,
+        };
+        let step = |command: &str, slot: &str, value: &str| {
+            (
+                command.to_owned(),
+                BTreeMap::from([(slot.to_owned(), value.to_owned())]),
+            )
+        };
+        let ok = engine.goal_steps("tidy", &autopilot, &[step("set_volume", "level", "10")]);
+        assert_eq!(ok.unwrap().len(), 1);
+        let outside = engine.goal_steps("tidy", &autopilot, &[step("open_app", "app", "code")]);
+        assert!(outside.unwrap_err().contains("allow list"));
+        let asks = engine.goal_steps("tidy", &autopilot, &[step("save", "path", "x.txt")]);
+        assert!(
+            asks.is_err(),
+            "writing a file needs a confirmation nobody can give"
+        );
+
+        // A planned goal needs the model, an objective, and no saved pipe as well.
+        let without_ai = toml.replace(
+            "[ai]
+enabled = true",
+            "[ai]
+enabled = false",
+        );
+        assert!(Config::from_toml(&without_ai).is_err());
+        let both = toml.replace(
+            "plan = true",
+            "plan = true
+run = \"report\"",
+        );
+        assert!(Config::from_toml(&both).is_err());
     }
 
     /// Runs `lines` through one dialog: `>` input, `<` reply, `!` scheduled plan.

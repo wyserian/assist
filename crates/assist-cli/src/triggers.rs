@@ -33,6 +33,8 @@ const SETTLE: Duration = Duration::from_secs(2);
 /// shortcut: a pipe that keeps writing into its own folder still runs every cooldown;
 /// upgrade to ignoring changes until its jobs end when such pipes exist.
 const COOLDOWN: Duration = Duration::from_secs(10);
+/// How often a planned goal's running step is checked.
+const STEP_POLL: Duration = Duration::from_millis(500);
 /// Folder changes waiting for the runner; more are dropped (the next one settles anyway).
 const EVENT_QUEUE: usize = 64;
 
@@ -53,6 +55,8 @@ pub struct Runner {
     pub data: PathBuf,
     /// Notices to clients when a goal pauses.
     pub notices: broadcast::Sender<Notice>,
+    /// The AI model, for goals with `plan = true`.
+    pub ai: Option<assist_ai::Ai>,
 }
 
 /// What a trigger starts.
@@ -250,6 +254,16 @@ impl Runner {
             user: "owner".to_owned(),
             trust: Trust::Autopilot,
         };
+        if goal.plan {
+            let runner = self.clone();
+            let (name, objective, today) = (name.to_owned(), goal.objective.clone(), today);
+            tokio::spawn(async move {
+                runner
+                    .fire_planned(&name, &objective, principal, &today)
+                    .await
+            });
+            return;
+        }
         let engine = self.engine.get();
         let pipe = match engine.autopilot(name, &principal) {
             Ok(Some(pipe)) => pipe,
@@ -293,6 +307,78 @@ impl Runner {
                 runner.pause(&name, "it ran longer than its max_runtime");
             }
         });
+    }
+
+    /// Goal `name` with `plan = true`: the AI model plans steps toward `objective` from the
+    /// goal's allowed commands; every step must pass the same checks as a saved pipe's
+    /// stages, or the goal pauses. Steps run one after another, each counted in the budget
+    /// and all inside `max_runtime`.
+    async fn fire_planned(&self, name: &str, objective: &str, principal: Principal, today: &str) {
+        let Some(ai) = self.ai.clone() else {
+            return self.pause(name, "it plans with the AI model, which is off");
+        };
+        let engine = self.engine.get();
+        let steps = match ai.plan(objective, &engine.goal_menu(name)).await {
+            Ok(steps) if steps.is_empty() => {
+                return println!("autopilot: {name}: the model planned nothing to do");
+            }
+            Ok(steps) => steps,
+            Err(why) => return println!("autopilot: {name}: no plan: {why}"),
+        };
+        let plans = match engine.goal_steps(name, &principal, &steps) {
+            Ok(plans) => plans,
+            Err(why) => return self.pause(name, &format!("its plan was refused: {why}")),
+        };
+        let Some(goal) = self.config.autopilot.goals.iter().find(|g| g.name == name) else {
+            return;
+        };
+        let used = autopilot::load(&self.data).used_on(name, today);
+        let left = goal.budget.jobs_per_day.saturating_sub(used);
+        if u32::try_from(plans.len()).unwrap_or(u32::MAX) > left {
+            return self.pause(name, "its plan needs more jobs than are left today");
+        }
+        let deadline = tokio::time::Instant::now() + goal.budget.max_runtime;
+        for plan in plans {
+            let submission = engine.submission(plan.into());
+            let ids =
+                match self
+                    .scheduler
+                    .submit_pipe(submission, principal.clone(), self.cwd.clone())
+                {
+                    Ok(ids) => ids,
+                    Err(err) => return println!("autopilot: cannot start {name}: {err}"),
+                };
+            let counted = autopilot::update(&self.data, |s| {
+                let used = s.used_on(name, today);
+                s.used
+                    .insert(name.to_owned(), (today.to_owned(), used.saturating_add(1)));
+            });
+            if let Err(err) = counted {
+                println!("autopilot: cannot save {name}'s budget: {err}");
+            }
+            println!(
+                "autopilot: {name} step #{}",
+                ids.first().copied().unwrap_or_default()
+            );
+            // The next step starts when this one has ended.
+            loop {
+                let ended = ids.iter().all(|id| {
+                    self.scheduler
+                        .get(*id)
+                        .is_none_or(|job| job.state.is_finished())
+                });
+                if ended {
+                    break;
+                }
+                if tokio::time::Instant::now() >= deadline {
+                    ids.iter().for_each(|id| {
+                        self.scheduler.cancel(*id);
+                    });
+                    return self.pause(name, "it ran longer than its max_runtime");
+                }
+                tokio::time::sleep(STEP_POLL).await;
+            }
+        }
     }
 
     /// Pauses goal `name` and tells the owner why.

@@ -245,7 +245,8 @@ expires = "2026-12-31"
 | `enabled` | `false` | Autopilot as a whole |
 | `goals[].name` | required | The goal's name |
 | `goals[].objective` | `""` | What it is for, shown in the dashboard |
-| `goals[].run` | required | The saved pipe it runs |
+| `goals[].run` | | The saved pipe it runs; give this or `plan` |
+| `goals[].plan` | `false` | The AI model plans the steps from `objective` each time (needs `[ai] enabled`); give this or `run` |
 | `goals[].trigger` | required | One of `at`, `every` (with `missed`), `on`, `watch`, as for schedules and triggers |
 | `goals[].allow` | required | The commands it may use; every stage of the pipe must be in it |
 | `goals[].budget.jobs_per_day` | `50` | Jobs per local day |
@@ -263,5 +264,19 @@ Rules:
   `secrets.write`, `config.write`, `admin`, `record` or `memory.write`.
 - A run past `max_runtime` is stopped and pauses the goal; going past `jobs_per_day` pauses
   it.
+- A goal with `plan = true` asks the AI model for up to 5 steps toward its `objective`,
+  using only commands in `allow`. Every step passes the same checks as a saved pipe's
+  stages, or the goal pauses with the reason. Steps run one after another; each counts
+  against `jobs_per_day`, and all of them together against `max_runtime`. See
+  [ai.md](ai.md).
+  ```toml
+  [[autopilot.goals]]
+  name = "quiet-nights"
+  objective = "At night, turn the volume down"
+  plan = true
+  trigger = { at = "23:00" }
+  allow = ["set_volume"]
+  expires = "2026-12-31"
+  ```
 - Controls: `assist autopilot [on|off|pause <goal>|resume <goal>]`, the dashboard's Autopilot
   tab, "stop autopilot" (anyone may say it), "start autopilot" (local only).

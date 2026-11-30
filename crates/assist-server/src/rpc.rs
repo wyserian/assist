@@ -149,7 +149,11 @@ async fn dispatch(conn: &mut Conn, method: &str, params: Value) -> Result<RpcRes
                     GoalStatus {
                         name: goal.name.clone(),
                         objective: goal.objective.clone(),
-                        run: goal.run.clone(),
+                        run: if goal.plan {
+                            "planned by the AI model".to_owned()
+                        } else {
+                            goal.run.clone()
+                        },
                         state: state_name.to_owned(),
                         used_today: state.used_on(&goal.name, &today),
                         jobs_per_day: goal.budget.jobs_per_day,

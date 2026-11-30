@@ -204,8 +204,13 @@ pub struct GoalConfig {
     /// What it is for, shown in lists.
     #[serde(default)]
     pub objective: String,
-    /// The saved pipe it runs.
+    /// The saved pipe it runs; empty when it plans.
+    #[serde(default)]
     pub run: String,
+    /// The AI model plans its steps from `objective` each time, within `allow`, instead of
+    /// running a saved pipe. Needs `[ai] enabled`.
+    #[serde(default)]
+    pub plan: bool,
     /// When: one of `at`, `every`, `on` or `watch`, as in schedules and triggers.
     pub trigger: GoalTrigger,
     /// The only commands its pipe may use.
@@ -723,8 +728,19 @@ impl Config {
             if !names.insert(goal.name.as_str()) {
                 return invalid("two goals have this name");
             }
-            if !self.pipes.contains_key(&goal.run) {
-                return invalid("run must name a saved pipe in [pipes]");
+            match (goal.run.is_empty(), goal.plan) {
+                (false, false) if !self.pipes.contains_key(&goal.run) => {
+                    return invalid("run must name a saved pipe in [pipes]");
+                }
+                (false, true) => return invalid("give either run or plan = true"),
+                (true, false) => return invalid("give run (a saved pipe) or plan = true"),
+                (true, true) if goal.objective.trim().is_empty() => {
+                    return invalid("plan = true needs an objective to plan for");
+                }
+                (true, true) if !self.ai.enabled => {
+                    return invalid("plan = true needs [ai] enabled");
+                }
+                _ => {}
             }
             if goal.allow.is_empty() {
                 return invalid("allow lists the commands it may use");
