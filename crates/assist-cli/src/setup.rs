@@ -12,6 +12,7 @@ use assist_core::audit::Audit;
 use assist_core::config::Config;
 use assist_core::dialog::LiveEngine;
 use assist_core::facts::Facts;
+use assist_core::notifications::Inbox;
 use assist_core::phrases::PhraseSet;
 use assist_core::scheduler::Scheduler;
 use assist_core::secrets::Secrets;
@@ -129,6 +130,8 @@ pub struct Assistant {
     pub stop: CancellationToken,
     /// Paired devices connected to the daemon, which run the phone commands.
     pub devices: Arc<assist_server::Devices>,
+    /// Notifications a paired phone mirrors here.
+    pub inbox: Inbox,
 }
 
 impl Assistant {
@@ -155,8 +158,10 @@ impl Assistant {
         let facts = Facts::default();
         tokio::spawn(sample_facts(facts.clone()));
         let stop = CancellationToken::new();
+        let inbox = Inbox::default();
         let mut actions = assist_actions::builtin();
         actions.push(Arc::new(crate::shutdown::Shutdown { stop: stop.clone() }));
+        actions.push(assist_actions::notifications::action(inbox.clone()));
         // Phone commands this computer lacks (call, text, ...) run on a paired phone.
         let devices = Arc::new(assist_server::Devices::default());
         let local: Vec<&str> = actions.iter().map(|a| a.manifest().name).collect();
@@ -194,6 +199,7 @@ impl Assistant {
             engine,
             stop,
             devices,
+            inbox,
         })
     }
 

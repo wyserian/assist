@@ -17,8 +17,8 @@ mod job;
 pub mod rpc;
 
 pub use body::{
-    Hello, JobBrief, JobSummary, JobUpdate, Notice, Pair, Paired, Ran, Reply, Rpc, RpcError,
-    RpcResult, Run, Stream, Subscribe, Utterance,
+    Hello, JobBrief, JobSummary, JobUpdate, Notice, Notification, Pair, Paired, Ran, Reply, Rpc,
+    RpcError, RpcResult, Run, Stream, Subscribe, Utterance,
 };
 pub use job::{JobState, Lane};
 
@@ -57,6 +57,8 @@ pub enum Kind {
     Run,
     /// A device's result of a [`Kind::Run`].
     Ran,
+    /// A paired phone passes on a notification from one of the owner's messaging apps.
+    Notification,
     /// A kind this build does not know; ignored.
     #[serde(other)]
     Unknown,

@@ -47,6 +47,7 @@ pub async fn run(paths: Paths) -> Result<()> {
         engine: assistant.engine.clone(),
         facts: assistant.facts.clone(),
         notices: notices.clone(),
+        inbox: assistant.inbox.clone(),
         store: assistant.store.clone(),
         audit: Some(assistant.audit.clone()),
         secrets: assistant.secrets.clone(),
@@ -72,6 +73,7 @@ pub async fn run(paths: Paths) -> Result<()> {
         &assistant.config,
         assistant.scheduler.clone(),
         assistant.facts.clone(),
+        &assistant.inbox,
         paths.data().clone(),
         notices,
     );

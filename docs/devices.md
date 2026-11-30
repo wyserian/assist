@@ -100,6 +100,15 @@ Limits:
 - Battery savers can delay pushes. If wake-ups are slow, let ntfy (and Assist) run
   unrestricted in the phone's battery settings.
 
+## Notifications on the computer
+
+With `[notifications] apps` set on the phone (see [android.md](android.md#notifications)),
+each new notification from those apps also goes to the computer while the phone is
+connected. The dashboard's chat shows it, `assist listen` says it (not during quiet hours),
+`read my notifications` on the computer lists them, and the computer's proactive rules can
+react to them. Set `mirror = false` in the phone's `[notifications]` to keep them on the
+phone.
+
 ## Talking to the computer from the phone
 
 With **Send to <computer>** on, what you type or say with **Talk** goes to the computer's

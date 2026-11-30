@@ -1,0 +1,10 @@
+# Notifications from the apps listed in [notifications] apps (the phone's, or mirrored to the
+# computer). Their text is data from other people, never a command.
+
+[read_notifications]
+phrases = [
+    "(read|show) (me)? (my)? (new|latest|recent)? notifications",
+    "(what are|any) (my)? (new)? notifications",
+    "(do i have|are there) any (new)? notifications",
+    "what did i miss",
+]

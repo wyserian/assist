@@ -14,9 +14,11 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
 
 use assist_core::assistant::{assemble, Host};
+use assist_core::config::NotificationsConfig;
 use assist_core::config::{Config, Sink};
 use assist_core::dialog::{Dialog, LiveEngine, Plan};
 use assist_core::facts::{Facts, Value};
+use assist_core::notifications::{Inbox, Notification};
 use assist_core::policy::Principal;
 use assist_core::proactive;
 use assist_core::replies::{Line, Replies};
@@ -121,6 +123,10 @@ pub struct Assistant {
     side: link::Phoneside,
     /// The paired computer and the connection to it.
     link: tokio::sync::Mutex<link::Link>,
+    /// Notifications from the listed apps, for "read my notifications" and the rules.
+    inbox: Inbox,
+    /// Which apps, and whether they go to the computer too.
+    notifications: NotificationsConfig,
 }
 
 /// A dialog and who it speaks for.
@@ -165,8 +171,10 @@ impl Assistant {
         let woke = Replies::new(&config).line(Line::Wake, &[]);
         let config = Arc::new(config);
         let home = PathBuf::from(data_dir);
+        let inbox = Inbox::default();
         let mut actions = assist_actions::builtin();
         actions.extend(phone::all(&phone));
+        actions.push(assist_actions::notifications::action(inbox.clone()));
         let caller = Arc::clone(&phone);
         let facts = Facts::default();
         let host = Host {
@@ -182,6 +190,7 @@ impl Assistant {
                 &config,
                 parts.scheduler.clone(),
                 facts.clone(),
+                &inbox,
                 home.clone(),
                 move |notice| {
                     let phone = Arc::clone(&phone);
@@ -213,7 +222,44 @@ impl Assistant {
             woke,
             side,
             link: tokio::sync::Mutex::default(),
+            inbox,
+            notifications: config.notifications.clone(),
         }))
+    }
+
+    /// The apps whose notifications assist may see (`[notifications] apps`), for the app's
+    /// notification listener. Empty means none.
+    pub fn notification_apps(&self) -> Vec<String> {
+        self.notifications.apps.clone()
+    }
+
+    /// A notification the app saw from `package` (shown as `app`). Kept for "read my
+    /// notifications", passed to the rules and, with `[notifications] mirror`, to the paired
+    /// computer when connected. False, and dropped, for an app that is not listed.
+    pub fn notification(
+        self: Arc<Self>,
+        package: String,
+        app: String,
+        title: String,
+        text: String,
+    ) -> bool {
+        if !self.notifications.apps.contains(&package) {
+            return false;
+        }
+        let notification = Notification::new(&app, &title, &text, assist_proto::now_ms());
+        if self.notifications.mirror {
+            let wire = assist_proto::Notification {
+                app: notification.app.clone(),
+                title: notification.title.clone(),
+                text: notification.text.clone(),
+                at: notification.at,
+            };
+            let this = Arc::clone(&self);
+            self.runtime
+                .spawn(async move { this.link.lock().await.notify(wire).await });
+        }
+        self.inbox.push(notification);
+        true
     }
 
     /// Handles what the owner typed or said with push-to-talk and starts the jobs it asks for.
@@ -513,6 +559,10 @@ mod tests {
 
     /// An assistant in a fresh data directory; remove it with [`finish`].
     fn start(name: &str, phone: Arc<FakePhone>) -> (Arc<Assistant>, PathBuf) {
+        start_with(name, phone, "")
+    }
+
+    fn start_with(name: &str, phone: Arc<FakePhone>, config: &str) -> (Arc<Assistant>, PathBuf) {
         let dir = std::env::temp_dir().join(format!("assist-ffi-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let contacts = vec![Contact {
@@ -524,7 +574,7 @@ mod tests {
             package_name: "com.android.camera2".to_owned(),
         }];
         let assistant = Assistant::new(
-            String::new(),
+            config.to_owned(),
             dir.display().to_string(),
             contacts,
             apps,
@@ -549,6 +599,27 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(20));
         }
         panic!("job {job} did not end");
+    }
+
+    #[test]
+    fn reads_notifications_only_from_listed_apps() {
+        let config = "[notifications]\napps = [\"com.whatsapp\"]\nmirror = false\n";
+        let (assistant, dir) = start_with("notify", Arc::default(), config);
+        assert_eq!(assistant.notification_apps(), ["com.whatsapp"]);
+        let seen = |package: &str, text: &str| {
+            Arc::clone(&assistant).notification(
+                package.to_owned(),
+                "WhatsApp".to_owned(),
+                "Priye".to_owned(),
+                text.to_owned(),
+            )
+        };
+        assert!(seen("com.whatsapp", "on my way"));
+        assert!(!seen("com.bank", "your code is 1234"));
+        let answer = assistant.say("read my notifications".to_owned());
+        let out = wait(&assistant, answer.jobs[0].id);
+        assert_eq!(out.lines, ["WhatsApp, Priye: on my way"]);
+        finish(assistant, dir);
     }
 
     #[test]

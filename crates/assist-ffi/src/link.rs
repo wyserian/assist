@@ -159,6 +159,19 @@ impl Link {
         Ok(())
     }
 
+    /// Passes a notification to the computer when connected; one that comes while the phone
+    /// is not connected stays on the phone.
+    pub(crate) async fn notify(&mut self, notification: assist_proto::Notification) {
+        if let Some(session) = self
+            .session
+            .as_ref()
+            .filter(|session| session.alive.load(Ordering::Relaxed))
+        {
+            let message = Envelope::new(Kind::Notification, "phone", "hub", notification);
+            let _ = session.outbox.send(message.encode()).await;
+        }
+    }
+
     fn drop_session(&mut self) {
         if let Some(session) = self.session.take() {
             session.connection.close(0u32.into(), b"bye");

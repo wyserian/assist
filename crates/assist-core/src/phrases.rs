@@ -16,7 +16,7 @@ use toml_edit::{value, Array, DocumentMut, InlineTable, Item, Table};
 use crate::config::location;
 
 /// Default English phrases, embedded so the binary works with no files on disk.
-const DEFAULT_EN: [(&str, &str); 10] = [
+const DEFAULT_EN: [(&str, &str); 11] = [
     (
         "apps.toml",
         include_str!("../../../config/phrases/en/apps.toml"),
@@ -40,6 +40,10 @@ const DEFAULT_EN: [(&str, &str); 10] = [
     (
         "messaging.toml",
         include_str!("../../../config/phrases/en/messaging.toml"),
+    ),
+    (
+        "notifications.toml",
+        include_str!("../../../config/phrases/en/notifications.toml"),
     ),
     (
         "scripts.toml",

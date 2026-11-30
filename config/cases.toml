@@ -101,6 +101,18 @@ command = "send_whatsapp"
 slots = { contact = "mom", text = "dinner is ready" }
 
 [[case]]
+text = "read my notifications"
+command = "read_notifications"
+
+[[case]]
+text = "any new notifications"
+command = "read_notifications"
+
+[[case]]
+text = "what did I miss"
+command = "read_notifications"
+
+[[case]]
 text = "call dad"
 command = "call"
 slots = { contact = "dad" }

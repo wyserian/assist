@@ -7,6 +7,7 @@ use std::path::PathBuf;
 
 use assist_core::config::{Config, Sink};
 use assist_core::facts::Facts;
+use assist_core::notifications::Inbox;
 use assist_core::proactive::{self, Notice};
 use assist_core::scheduler::Scheduler;
 use assist_proto::Notice as Wire;
@@ -17,11 +18,12 @@ pub fn start(
     config: &Config,
     scheduler: Scheduler,
     facts: Facts,
+    inbox: &Inbox,
     data: PathBuf,
     clients: broadcast::Sender<Wire>,
 ) {
     let title = config.persona.name.clone();
-    proactive::spawn(config, scheduler, facts, data, move |notice| {
+    proactive::spawn(config, scheduler, facts, inbox, data, move |notice| {
         deliver(notice, &clients, &title);
     });
 }

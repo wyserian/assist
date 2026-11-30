@@ -15,6 +15,7 @@ pub mod matcher;
 pub mod memory;
 pub mod models;
 pub mod normalize;
+pub mod notifications;
 pub mod phrase;
 pub mod phrases;
 pub mod policy;

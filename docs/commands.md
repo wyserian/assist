@@ -139,6 +139,18 @@ Each rename leaves an undo record; `undo` reverses the last one, `undo 12` the r
 Notes stay on the device (`memory.json`). List and forget them with `assist memory` or the
 dashboard's Memory tab.
 
+## Notifications
+
+| Command | Phrases | Examples | Asks first |
+| --- | --- | --- | --- |
+| `read_notifications` | `(read\|show) (me)? (my)? (new\|latest\|recent)? notifications`, `(what are\|any) (my)? (new)? notifications`, `(do i have\|are there) any (new)? notifications`, `what did i miss` | `read my notifications`, `what did I miss` | no |
+
+Reads the newest notifications (up to 10) from the apps in `[notifications] apps`, like
+`WhatsApp, Priye: on my way`. On the phone they are its own; on the computer, those the
+paired phone mirrored. The text comes from other people: it is read out, never run. To make
+it ask first (anyone in the room can say it), set `[commands.read_notifications] risky = true`.
+See [android.md](android.md#notifications).
+
 ## Proactive messages
 
 | Command | Phrases | Example |
@@ -197,5 +209,6 @@ These work as stages after `|` (see [automation.md](automation.md#pipes)):
 | pipe stages (transforms) | yes | yes | yes | |
 | remember, recall, forget | yes | yes | yes | |
 | mute, unmute, autopilot | yes | yes | mute, unmute | |
+| read_notifications | mirrored | mirrored | yes | |
 
 A command a device cannot do answers "I can't do that on this device."

@@ -104,6 +104,29 @@ replies use the phone's text-to-speech voice.
 - Push-to-talk requests count as typed (you are holding the phone); the reply is spoken.
 - Wake-word requests get `voice` trust: calls and texts then need **Yes** on screen.
 
+### Notifications
+
+Assist can read notifications from messaging apps you list, say "what did I miss", react to
+them with rules, and pass them to the computer.
+
+1. List the apps in the phone's config (see [below](#the-phones-config)):
+   ```toml
+   [notifications]
+   apps = ["com.whatsapp", "org.telegram.messenger"]
+   ```
+   The package name is in the app's Play Store address (`id=...`).
+2. Reopen Assist. It opens Android's **Notification access** settings once: turn on
+   Assist. A sideloaded app may first need **Allow restricted settings** in Assist's app
+   info.
+3. Say or type `read my notifications`.
+
+Only the listed apps count; everything else (codes, bank messages) never reaches assist.
+Ongoing notifications (music, a call) and repeats are skipped. The newest 50 are kept in
+memory only. With `mirror = true` (the default) each one also goes to the paired computer
+while connected, where it shows in the dashboard and `assist listen` says it (not during
+quiet hours). A rule such as `on = "notification.title == 'Priye'"` tells you when someone
+writes (see [automation.md](automation.md#proactive-messages)).
+
 ### Proactive messages on the phone
 
 The phone has its own facts: `node.battery`, `node.charging` and `screen.locked`. Rules in
@@ -122,7 +145,7 @@ adb shell rm /data/local/tmp/assist-config.toml
 ```
 
 Then close and reopen the app. Useful sections: `[persona]`, `[voice]`, `[contacts]`,
-`[commands.<name>]`, `[replies]`, `[proactive]`. See [config.md](config.md).
+`[commands.<name>]`, `[replies]`, `[proactive]`, `[notifications]`. See [config.md](config.md).
 
 ## Linking to the computer
 

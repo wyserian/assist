@@ -76,6 +76,10 @@ app.focused == 'code.exe' or user.idle > 600
 - A fact that is not set makes its comparison false.
 - Facts on this device: `assist facts` (see [cli.md](cli.md#facts)).
 
+For proactive rules, a notification that arrives sets `notification.app`,
+`notification.title` (usually the sender) and `notification.text`, for example
+`notification.app == 'WhatsApp' and notification.title == 'Priye'`.
+
 For proactive rules, a job that ends also sets `job.` facts: `job.failed` (failed or timed
 out), `job.done`, `job.state`, `job.command`, `job.title`, `job.lane`, `job.source`,
 `job.id` and, when it failed, `job.error`.
@@ -188,6 +192,11 @@ on = "job.failed and job.lane == 'background'"
 say = "{address}, {title} failed."
 
 [[proactive.rules]]
+name = "priye"
+on = "notification.title == 'Priye'"
+say = "Priye on {app}: {text}"
+
+[[proactive.rules]]
 name = "battery low"
 on = "node.battery < 15 and not node.charging"
 say = "Battery at {node.battery} percent."
@@ -201,7 +210,7 @@ sink = "notify"
 | `max_per_hour` | `4` | Limit for all rules together |
 | `sink` | `speak` | `speak`: `assist listen` says it and the dashboard shows it. `notify`: a desktop notification |
 | `rules[].name` | required | The name you mute it by |
-| `rules[].on` | required | A condition. With `job.` facts it is checked when a job ends; otherwise when the condition turns true |
+| `rules[].on` | required | A condition. With `job.` facts it is checked when a job ends, with `notification.` facts when a notification arrives; otherwise when the condition turns true |
 | `rules[].say` | required | The message. Filled in: `{address}`, fact names (`{node.battery}`) and, for job rules, the job fields without `job.` (`{title}`, `{command}`, `{error}`, `{state}`, `{lane}`, `{id}`) |
 | `rules[].every` | `10m` | At most one message from this rule per interval |
 | `rules[].sink` | `[proactive] sink` | Where this rule's messages go |

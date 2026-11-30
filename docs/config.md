@@ -35,6 +35,7 @@ Durations are a number with `s`, `m`, `h` or `d`: `30s`, `10m`, `2h`, `1d`.
 | [`[replies]`](#replies) | Your wording for any reply |
 | [`[sources.telegram]`](#sourcestelegram) | The Telegram bot |
 | [`[webhooks]`](#webhooks) | HTTP calls that start saved pipes |
+| [`[notifications]`](#notifications) | Which phone apps' notifications assist sees |
 | [`[[schedules]]`](#schedules-triggers-proactive-autopilot) | Timed saved pipes |
 | [`[[triggers]]`](#schedules-triggers-proactive-autopilot) | Saved pipes on facts or folder changes |
 | [`[proactive]`](#schedules-triggers-proactive-autopilot) | Messages it sends unasked |
@@ -248,6 +249,24 @@ downloads = { run = "sort-downloads" }
 `POST /hook/<name>` with `Authorization: Bearer <token>` starts the saved pipe `run`, which
 must be marked `unattended`. The token is the secret `webhook_<name>`. Names use `a-z`, `0-9`,
 `_` and `-`. See [automation.md](automation.md#webhooks).
+
+## [notifications]
+
+```toml
+[notifications]
+apps = ["com.whatsapp", "org.telegram.messenger", "com.google.android.apps.messaging"]
+mirror = true
+```
+
+In the phone's config. Only notifications from these Android package names reach assist;
+the default is none, so one-time codes and bank messages stay out unless you list their app.
+
+| Key | Default | What |
+| --- | --- | --- |
+| `apps` | `[]` | Package names whose notifications assist keeps (the newest 50) |
+| `mirror` | `true` | Also send them to the paired computer while connected |
+
+See [android.md](android.md#notifications).
 
 ## Schedules, triggers, proactive, autopilot
 

@@ -74,6 +74,22 @@ pub struct Ran {
     pub error: Option<String>,
 }
 
+/// [`crate::Kind::Notification`]: a notification a paired phone saw. Its text is data from
+/// other people; the hub keeps and announces it, never runs it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Notification {
+    /// The app's name, e.g. `WhatsApp`.
+    pub app: String,
+    /// Usually the sender or chat.
+    #[serde(default)]
+    pub title: String,
+    /// The message.
+    #[serde(default)]
+    pub text: String,
+    /// When it came, Unix ms.
+    pub at: u64,
+}
+
 /// [`crate::Kind::Utterance`]: text from the user.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Utterance {

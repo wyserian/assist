@@ -65,6 +65,8 @@ pub struct Services {
     pub facts: Facts,
     /// Proactive messages for connected clients.
     pub notices: tokio::sync::broadcast::Sender<assist_proto::Notice>,
+    /// Notifications paired phones mirror here, for "read my notifications" and the rules.
+    pub inbox: assist_core::notifications::Inbox,
     /// The user phrase file that `phrases.add` writes to.
     pub user_phrases: Option<PathBuf>,
     /// The config file that `settings.set` edits.

@@ -35,6 +35,14 @@ errors = { run = "run build | filter error | save build-errors.txt", retry = 1 }
 # run = "errors"
 # watch = "~/Downloads"          # fires when something in the folder changes
 
+# Phone only: the apps whose notifications assist may read ("what did I miss"), react to in
+# rules (notification.app, notification.title, notification.text) and mirror to the paired
+# computer. None by default, so codes and bank messages stay out. Example:
+#
+# [notifications]
+# apps = ["com.whatsapp", "org.telegram.messenger"]
+# mirror = true
+
 # Webhooks: POST /hook/<name> with "Authorization: Bearer <token>" starts a saved pipe
 # marked unattended; the token is the secret webhook_<name> (assist secret set
 # webhook_<name>). Only programs on this computer can call it. Example, off by default:

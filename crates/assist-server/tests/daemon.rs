@@ -160,6 +160,7 @@ async fn start_with(name: &str, toml: &str) -> Daemon {
     let services = Services {
         facts: Facts::default(),
         notices: notices.clone(),
+        inbox: assist_core::notifications::Inbox::default(),
         scheduler,
         engine,
         store,
@@ -1123,4 +1124,39 @@ async fn a_webhook_with_its_token_runs_its_saved_pipe() {
         post(daemon.port, "/hook/ping", "hook-token-123").await.0,
         429
     );
+}
+
+#[tokio::test]
+async fn a_mirrored_notification_is_announced_and_kept() {
+    let daemon = start("notify").await;
+    let mut cli = connect(daemon.port, &bearer(&daemon)).await.unwrap();
+    send(
+        &mut cli,
+        Kind::Subscribe,
+        Subscribe {
+            topics: vec!["notices".to_owned()],
+        },
+    )
+    .await;
+    let phone = local_endpoint().await;
+    pair_device(&mut cli, &phone, &daemon.hub, "Phone", &[]).await;
+    let (mut to_hub, _from_hub, _) = device_says(&phone, &daemon.hub, phone_hello(&[])).await;
+
+    let notification = assist_proto::Notification {
+        app: "WhatsApp".to_owned(),
+        title: "Priye".to_owned(),
+        text: "on my way".to_owned(),
+        at: 0,
+    };
+    let message = Envelope::new(Kind::Notification, "phone", "hub", notification);
+    assist_net::send_frame(&mut to_hub, &message.encode())
+        .await
+        .unwrap();
+    let notice = loop {
+        let message = recv(&mut cli).await.unwrap();
+        if message.kind == Kind::Notice {
+            break message.body::<Notice>().unwrap();
+        }
+    };
+    assert_eq!(notice.text, "WhatsApp, Priye: on my way");
 }

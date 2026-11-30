@@ -25,7 +25,7 @@ assist-core.workspace = true
 assist-net.workspace = true
 assist-proto.workspace = true
 assist-voice.workspace = true
-assist-actions = { workspace = true, features = ["transforms", "memory", "mute", "ocr"] }
+assist-actions = { workspace = true, features = ["transforms", "memory", "mute", "ocr", "notifications"] }
 iroh.workspace = true
 thiserror.workspace = true
 toml.workspace = true

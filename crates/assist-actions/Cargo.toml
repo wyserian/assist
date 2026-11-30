@@ -9,7 +9,7 @@ repository.workspace = true
 publish.workspace = true
 
 [features]
-default = ["shell", "scripts", "apps", "search", "transforms", "facts", "rename", "screen", "record", "processes", "mute", "memory", "autopilot"]
+default = ["shell", "scripts", "apps", "search", "transforms", "facts", "rename", "screen", "record", "processes", "mute", "memory", "autopilot", "notifications"]
 shell = ["dep:process-wrap", "dep:tokio"]
 scripts = ["shell", "dep:toml"]
 apps = ["dep:open", "dep:tokio", "dep:toml", "dep:serde", "dep:serde_json"]
@@ -24,6 +24,8 @@ transcribe = ["shell", "dep:assist-voice"]
 processes = ["dep:sysinfo", "dep:windows"]
 mute = ["dep:tokio"]
 memory = ["dep:tokio"]
+# "read my notifications"; the device fills the inbox (phone, or mirrored to the computer).
+notifications = []
 autopilot = ["dep:tokio"]
 # Off by default: the phone reads text with ocrs; the Windows desktop uses its own OCR.
 ocr = ["dep:ocrs", "dep:rten", "dep:image"]

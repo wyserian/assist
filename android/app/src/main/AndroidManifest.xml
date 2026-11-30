@@ -67,6 +67,16 @@
             android:name=".RecordService"
             android:exported="false"
             android:foregroundServiceType="microphone|mediaProjection" />
+        <!-- Notifications from the apps in [notifications] apps, after the user allows access. -->
+        <service
+            android:name=".NotifyListener"
+            android:exported="false"
+            android:label="Assist"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
         <!-- Wake-ups from the computer through the push distributor (the ntfy app). -->
         <service
             android:name=".PushWake"

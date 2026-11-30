@@ -11,8 +11,8 @@ use assist_core::dialog::Dialog;
 use assist_core::policy::{Principal, Trust};
 use assist_core::scheduler::{JobEvent, JobId, JobState};
 use assist_proto::{
-    Envelope, Hello, JobBrief, JobUpdate, Kind, Ran, Reply, Rpc, RpcResult, Stream, Subscribe,
-    Utterance,
+    Envelope, Hello, JobBrief, JobUpdate, Kind, Notice, Notification, Ran, Reply, Rpc, RpcResult,
+    Stream, Subscribe, Utterance,
 };
 use axum::extract::ws::{Message, WebSocket};
 use std::future::Future;
@@ -193,6 +193,14 @@ impl Conn {
                 }
                 Vec::new()
             }
+            Kind::Notification => {
+                if let (Credential::Node { .. }, Ok(notification)) =
+                    (&self.credential, message.body::<Notification>())
+                {
+                    self.mirrored(notification);
+                }
+                Vec::new()
+            }
             // Only the hub sends these, pairing happens before a connection runs, and
             // unknown kinds are ignored.
             Kind::Reply
@@ -238,6 +246,27 @@ impl Conn {
             push: None,
         };
         message.answer(Kind::Hello, HUB, ours)
+    }
+
+    /// A paired phone's notification: kept for "read my notifications", passed to the
+    /// rules, and shown and spoken on this computer outside quiet hours.
+    fn mirrored(&self, notification: Notification) {
+        let services = &self.state.services;
+        let notification = assist_core::notifications::Notification::new(
+            &notification.app,
+            &notification.title,
+            &notification.text,
+            notification.at,
+        );
+        let line = notification.line();
+        services.inbox.push(notification);
+        let config = services.engine.get().config().proactive.clone();
+        if !assist_core::proactive::quiet_now(&config, &jiff::ZonedDateTime::now()) {
+            let _ = services.notices.send(Notice {
+                rule: "notifications".to_owned(),
+                text: line,
+            });
+        }
     }
 
     /// A paired phone's contact names join the hub's `[contacts]`, so "text mom" matches

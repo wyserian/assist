@@ -49,7 +49,8 @@ Version 0.7.0. Pre-release: the desktop, the phone app and the link between them
   (`$ ls`), screenshots, screen OCR (Windows), screen and audio recording, transcription,
   bulk rename with undo, web search.
 - **Phone app.** Calls, texts and WhatsApp messages by contact name, volume, lock, open apps, screenshots, screen
-  OCR, recording, battery rules, push-to-talk and a hands-free wake word.
+  OCR, recording, battery rules, notifications from apps you list, push-to-talk and a
+  hands-free wake word.
 - **Computer and phone together.** Pair the phone with a QR code. Say "call mom" on the
   computer and the phone makes the call. A phone that is away is woken by push.
 - **Telegram.** Talk to assist from anywhere through your own Telegram bot; shell stays off

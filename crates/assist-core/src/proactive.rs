@@ -1,6 +1,8 @@
 //! The proactive engine (PLAN.md section 3.17): rules that speak up unasked. A rule whose
 //! condition names `job.` facts is checked when a job ends ("job.failed and job.lane ==
-//! 'background'"); any other rule when its fact condition turns true ("node.battery < 15").
+//! 'background'"), one that names `notification.` facts when a notification arrives
+//! ("notification.title == 'Priye'"), any other rule when its fact condition turns true
+//! ("node.battery < 15").
 //! Every message passes the gates in order: muted, the rule's own interval, quiet hours,
 //! and the limit per hour for all rules together. A message held back is dropped, not
 //! queued. The rules are pure (they get events, facts and the time); [`spawn`] runs them on a
@@ -17,6 +19,7 @@ use tokio::sync::broadcast::error::RecvError;
 use crate::condition::Condition;
 use crate::config::{Config, ProactiveConfig, Sink};
 use crate::facts::{Facts, Value};
+use crate::notifications::{Inbox, Notification};
 use crate::replies::Replies;
 use crate::scheduler::{JobEvent, JobInfo, Scheduler};
 use crate::trigger::FactEdge;
@@ -39,9 +42,14 @@ struct Rule {
     say: String,
     every: Duration,
     sink: Sink,
-    /// Set for fact rules; job rules are checked per job.
+    /// `job.` or `notification.` for rules checked per event.
+    event: Option<&'static str>,
+    /// Set for fact rules.
     edge: Option<FactEdge>,
 }
+
+/// The fact prefixes of events rules can react to.
+const EVENTS: [&str; 2] = ["job.", "notification."];
 
 /// The rules with their limits and history.
 pub struct Proactive {
@@ -62,10 +70,14 @@ impl Proactive {
             .iter()
             .filter_map(|rule| {
                 let condition = Condition::parse(&rule.on).ok()?;
-                let job_rule = condition.names().iter().any(|n| n.starts_with("job."));
+                let names = condition.names();
+                let event = EVENTS
+                    .into_iter()
+                    .find(|prefix| names.iter().any(|n| n.starts_with(prefix)));
                 Some(Rule {
                     name: rule.name.clone(),
-                    edge: (!job_rule).then(|| FactEdge::new(condition.clone())),
+                    event,
+                    edge: event.is_none().then(|| FactEdge::new(condition.clone())),
                     condition,
                     say: rule.say.clone(),
                     every: rule.every,
@@ -96,18 +108,49 @@ impl Proactive {
         replies: &Replies,
         now: &ZonedDateTime,
     ) -> Vec<Notice> {
-        let fields = job_fields(job);
+        self.on_event("job.", &job_fields(job), facts, replies, now)
+    }
+
+    /// Messages for a notification that just arrived.
+    pub fn on_notification(
+        &mut self,
+        notification: &Notification,
+        facts: &Facts,
+        replies: &Replies,
+        now: &ZonedDateTime,
+    ) -> Vec<Notice> {
+        let text = |s: &str| Value::Text(s.to_owned());
+        let fields = BTreeMap::from([
+            ("notification.app", text(&notification.app)),
+            ("notification.title", text(&notification.title)),
+            ("notification.text", text(&notification.text)),
+        ]);
+        self.on_event("notification.", &fields, facts, replies, now)
+    }
+
+    /// Messages for the rules of event `prefix` that hold for its `fields`; the message
+    /// template gets the fields without the prefix (`{title}`).
+    fn on_event(
+        &mut self,
+        prefix: &str,
+        fields: &BTreeMap<&'static str, Value>,
+        facts: &Facts,
+        replies: &Replies,
+        now: &ZonedDateTime,
+    ) -> Vec<Notice> {
         let lookup = |name: &str| fields.get(name).cloned().or_else(|| facts.get(name));
         let fired: Vec<usize> = (0..self.rules.len())
-            .filter(|i| self.rules[*i].edge.is_none() && self.rules[*i].condition.eval(&lookup))
+            .filter(|i| {
+                self.rules[*i].event == Some(prefix) && self.rules[*i].condition.eval(&lookup)
+            })
             .collect();
         let mut vars: BTreeMap<String, String> = facts
             .all()
             .into_iter()
             .map(|(k, v)| (k, plain(&v)))
             .collect();
-        for (key, value) in &fields {
-            vars.insert(key.trim_start_matches("job.").to_owned(), plain(value));
+        for (key, value) in fields {
+            vars.insert(key.trim_start_matches(prefix).to_owned(), plain(value));
         }
         self.deliver(&fired, &vars, replies, now)
     }
@@ -176,16 +219,25 @@ impl Proactive {
     }
 
     fn is_quiet(&self, now: &ZonedDateTime) -> bool {
-        let Some((from_h, from_m, to_h, to_m)) = self.quiet else {
-            return false;
-        };
-        let at = (now.hour(), now.minute());
-        let (from, to) = ((from_h, from_m), (to_h, to_m));
-        if from <= to {
-            from <= at && at < to
-        } else {
-            at >= from || at < to
-        }
+        within(self.quiet, now)
+    }
+}
+
+/// Whether `now` is in `[proactive] quiet_hours`.
+pub fn quiet_now(config: &ProactiveConfig, now: &ZonedDateTime) -> bool {
+    within(config.quiet_hours.as_deref().and_then(parse_quiet), now)
+}
+
+fn within(quiet: Option<(i8, i8, i8, i8)>, now: &ZonedDateTime) -> bool {
+    let Some((from_h, from_m, to_h, to_m)) = quiet else {
+        return false;
+    };
+    let at = (now.hour(), now.minute());
+    let (from, to) = ((from_h, from_m), (to_h, to_m));
+    if from <= to {
+        from <= at && at < to
+    } else {
+        at >= from || at < to
     }
 }
 
@@ -251,13 +303,14 @@ pub fn parse_quiet(text: &str) -> Option<(i8, i8, i8, i8)> {
 /// How often fact rules are checked.
 const TICK: Duration = Duration::from_secs(15);
 
-/// Runs the rules on the current tokio runtime until the scheduler closes: ended jobs and
-/// facts go in, notices go to `deliver`, which says or shows them on this device. Does
-/// nothing when `config` has no rules.
+/// Runs the rules on the current tokio runtime until the scheduler closes: ended jobs,
+/// notifications from `inbox` and facts go in, notices go to `deliver`, which says or shows
+/// them on this device. Does nothing when `config` has no rules.
 pub fn spawn(
     config: &Config,
     scheduler: Scheduler,
     facts: Facts,
+    inbox: &Inbox,
     data: PathBuf,
     deliver: impl Fn(Notice) + Send + 'static,
 ) {
@@ -266,7 +319,11 @@ pub fn spawn(
     }
     let mut engine = Proactive::new(&config.proactive);
     let replies = Replies::new(config);
+    let mut arrived = inbox.subscribe();
+    // Held here so the feed stays open as long as the rules run.
+    let inbox = inbox.clone();
     tokio::spawn(async move {
+        let _inbox = inbox;
         let mut events = scheduler.subscribe();
         let mut tick = tokio::time::interval(TICK);
         loop {
@@ -279,6 +336,13 @@ pub fn spawn(
                     }
                     Ok(_) | Err(RecvError::Lagged(_)) => continue,
                     Err(RecvError::Closed) => return,
+                },
+                notification = arrived.recv() => match notification {
+                    Ok(notification) => {
+                        engine.set_muted(load_muted(&data));
+                        engine.on_notification(&notification, &facts, &replies, &ZonedDateTime::now())
+                    }
+                    Err(RecvError::Lagged(_) | RecvError::Closed) => continue,
                 },
                 _ = tick.tick() => {
                     engine.set_muted(load_muted(&data));
@@ -379,6 +443,37 @@ mod tests {
             p.on_facts(&facts, &replies, &at("11:05")).is_empty(),
             "muted"
         );
+    }
+
+    #[test]
+    fn notification_rules_fire_on_a_matching_notification() {
+        let toml = "[[proactive.rules]]
+name = \"priye\"
+on = \"notification.title == 'Priye'\"
+say = \"{title} on {app}: {text}\"
+every = \"1s\"
+";
+        let config = Config::from_toml(toml).unwrap();
+        let (mut p, replies, facts) = (
+            Proactive::new(&config.proactive),
+            Replies::new(&config),
+            Facts::default(),
+        );
+        let from = |title: &str| Notification::new("WhatsApp", title, "on my way", 0);
+        let notices = p.on_notification(&from("Priye"), &facts, &replies, &at("10:00"));
+        assert_eq!(notices[0].text, "Priye on WhatsApp: on my way");
+        assert!(p
+            .on_notification(&from("Sam"), &facts, &replies, &at("10:10"))
+            .is_empty());
+        // A notification rule never fires on facts or jobs.
+        assert!(p.on_facts(&facts, &replies, &at("10:20")).is_empty());
+        let config = Config::from_toml(
+            "[proactive]
+quiet_hours = \"22:00-06:00\"",
+        )
+        .unwrap();
+        assert!(quiet_now(&config.proactive, &at("23:00")));
+        assert!(!quiet_now(&config.proactive, &at("12:00")));
     }
 
     #[test]

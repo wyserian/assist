@@ -10,6 +10,7 @@ import android.os.Build as Device
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -112,6 +113,12 @@ class Core(private val app: Application) {
     /** This phone's push address, handed to the core once it runs; "" forgets it. */
     private var push: String? = null
     private var pushHinted = false
+    private var accessAsked = false
+
+    /** The last text per notification key, so an update that repeats it is passed on once. */
+    private val lastNotified = object : LinkedHashMap<String, String>() {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>) = size > MAX_NOTIFIED
+    }
 
     /** What to start again once the microphone permission is granted. */
     private var afterMic: (() -> Unit)? = null
@@ -186,6 +193,27 @@ class Core(private val app: Application) {
         val url = push ?: return
         val saved = withContext(Dispatchers.IO) { runCatching { core.setPush(url) } }
         if (saved.isSuccess) linkNow()
+    }
+
+    /** A notification from [NotifyListener]; the core keeps it only if its app is listed. */
+    fun notified(packageName: String, key: String, title: String, text: String) {
+        val core = assistant ?: return
+        if (packageName == app.packageName || lastNotified[key] == title + text) return
+        lastNotified[key] = title + text
+        val label = runCatching {
+            app.packageManager.getApplicationLabel(app.packageManager.getApplicationInfo(packageName, 0)).toString()
+        }.getOrDefault(packageName)
+        core.notification(packageName, label, title, text)
+    }
+
+    /** With apps in `[notifications] apps` but no notification access yet, opens its settings once. */
+    private fun askNotificationAccess(core: Assistant) {
+        if (accessAsked || core.notificationApps().isEmpty()) return
+        val allowed = Settings.Secure.getString(app.contentResolver, "enabled_notification_listeners").orEmpty()
+        if (allowed.contains(app.packageName)) return
+        accessAsked = true
+        show(false, "To read notifications from your apps, allow notification access for Assist.")
+        app.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     /** Called with the user's answer to a permission prompt. */
@@ -395,6 +423,7 @@ class Core(private val app: Application) {
                 facts.replay()
                 sendPush()
                 linkNow()
+                askNotificationAccess(it)
             }
             opened.onFailure { err ->
                 if (err !is AssistException) throw err
@@ -463,6 +492,7 @@ class Core(private val app: Application) {
         const val MAX_LINES = 200
         const val DEFAULT_AWAKE_S = 60u
         const val LINK_CHECK_MS = 15_000L
+        const val MAX_NOTIFIED = 100
         const val POLL_MS = 200L
     }
 }

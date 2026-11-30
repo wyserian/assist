@@ -86,7 +86,7 @@ Each action declares capabilities. For each capability and trust level the table
 
 ## Data is never a command
 
-Text from OCR, transcripts, recordings, messages, web pages and push messages is data. It can
+Text from OCR, transcripts, recordings, notifications, messages, web pages and push messages is data. It can
 fill a pipe or propose an action, but it never goes back into the matcher, so text on a
 screen that says "delete everything" does nothing. A push wake-up carries no content at all.
 
@@ -115,6 +115,9 @@ or deletion breaks the chain. Secrets are redacted. View it in the dashboard's A
 
 ## Memory and privacy
 
+- Phone notifications reach assist only from apps listed in `[notifications] apps`; the
+  newest 50 are kept in memory, never on disk, and go to the paired computer only with
+  `mirror`.
 - Notes ("remember ...") stay on the device, are listed with their source, and can be
   forgotten one by one or all at once.
 - The voiceprint stays in the data directory.

@@ -86,6 +86,29 @@ pub struct Config {
     /// Incoming webhooks: `POST /hook/<name>` runs a saved pipe.
     #[serde(default)]
     pub webhooks: BTreeMap<String, WebhookConfig>,
+    /// The phone's notifications assist may see.
+    #[serde(default)]
+    pub notifications: NotificationsConfig,
+}
+
+/// `[notifications]` (phone): which apps' notifications assist sees; none by default, so
+/// codes and bank messages never reach it unless their app is listed.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct NotificationsConfig {
+    /// Android package names, e.g. `com.whatsapp`.
+    pub apps: Vec<String>,
+    /// Also send them to the paired computer.
+    pub mirror: bool,
+}
+
+impl Default for NotificationsConfig {
+    fn default() -> Self {
+        Self {
+            apps: Vec::new(),
+            mirror: true,
+        }
+    }
 }
 
 /// `[webhooks] <name> = { run = "<saved pipe>" }`: what `POST /hook/<name>` starts. The
