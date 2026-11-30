@@ -68,17 +68,23 @@ Scripts and saved pipes are defined in `[scripts]` and `[pipes]` (see
 [config.md](config.md)). `$ a | b` stays a pipe of the system shell. Pipes of assist
 commands are in [automation.md](automation.md#pipes).
 
-## Calls and texts
+## Calls, texts and WhatsApp
 
 | Command | Phrases | Examples | Asks first |
 | --- | --- | --- | --- |
 | `call` | `(call\|phone\|ring\|dial) .contact.` | `call mom`, `ring dad` | yes: "Call Mom?" |
 | `send_sms` | `(send (a)? (message\|text\|sms)\|text\|message) (to)? .contact. ((saying\|that) .text.)?` | `text mom saying running late`, `send a message to dad` | yes: "Text Mom: running late?" |
+| `send_whatsapp` | `whatsapp .contact. ((saying\|that) .text.)?`, `send (a)? whatsapp (message)? (to)? .contact. ...`, `(message\|text) .contact. on whatsapp ...` | `whatsapp mom saying on my way`, `message dad on whatsapp that I'm late` | yes: "WhatsApp Mom: on my way?" |
 
 - Contacts come from the phone's address book, plus `[contacts]` in the config.
 - Without the message, it asks "What's the message?".
 - On the phone these run there. On the computer they run on the paired phone (see
   [devices.md](devices.md)); the reply starts with "On <phone>.".
+- WhatsApp has no official way to send for you: assist opens WhatsApp (or WhatsApp
+  Business) on the contact's chat with the message typed in, and you tap **Send**. The
+  contact's number needs its country code (`+91 ...`). From the computer this works when
+  the phone is unlocked; Android may block opening WhatsApp while Assist is in the
+  background.
 
 ## Phone and media
 
@@ -182,7 +188,7 @@ These work as stages after `|` (see [automation.md](automation.md#pipes)):
 | close_app | yes | | | |
 | search | yes | yes | | |
 | shell, run_script, run_pipe | yes | yes | | |
-| call, send_sms | | | yes | yes |
+| call, send_sms, send_whatsapp | | | yes | yes |
 | set_volume, lock | | | yes | yes |
 | screenshot, ocr | yes | screenshot needs xcap libraries | yes | |
 | record | yes (ffmpeg) | yes (ffmpeg) | yes | |

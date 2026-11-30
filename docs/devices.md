@@ -115,7 +115,7 @@ assist nodes
 
 ```text
 CPH2569              connected, can be woken
-    does: call, send_sms, set_volume, lock, open_app, screenshot, ocr, record
+    does: open_app, call, send_sms, send_whatsapp, set_volume, lock, screenshot, ocr, record
     key:  9f2c...
 ```
 

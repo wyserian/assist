@@ -77,6 +77,7 @@ opens it listening.
 | Say | Notes |
 | --- | --- |
 | `call mom`, `text dad saying on my way` | Asks first, then calls or sends the SMS |
+| `whatsapp mom saying on my way` | Asks first, then opens WhatsApp on Mom's chat with the text typed in; you tap Send. The number needs its country code |
 | `open camera`, `open whatsapp` | Any launcher app, by its label |
 | `set volume to 40` | Media volume, in percent |
 | `lock the phone` | Needs the Assist accessibility service |

@@ -467,6 +467,9 @@ mod tests {
         fn send_sms(&self, number: String, text: String) -> Result<(), PhoneError> {
             self.log(format!("sms {number} {text}"))
         }
+        fn send_whatsapp(&self, number: String, text: String) -> Result<(), PhoneError> {
+            self.log(format!("whatsapp {number} {text}"))
+        }
         fn set_volume(&self, _percent: u8) -> Result<(), PhoneError> {
             Err(PhoneError::Failed {
                 reason: "Volume is not allowed.".to_owned(),
@@ -570,9 +573,21 @@ mod tests {
         assistant.say("text mom saying running late".to_owned());
         let yes = assistant.say("yes".to_owned());
         wait(&assistant, yes.jobs[0].id);
+        let asked = assistant.say("whatsapp mom saying on my way".to_owned());
+        assert_eq!(
+            asked.say,
+            ["WhatsApp Mom (555 0100): \"on my way\"?"],
+            "{asked:?}"
+        );
+        let yes = assistant.say("yes".to_owned());
+        wait(&assistant, yes.jobs[0].id);
         assert_eq!(
             *phone.0.lock().unwrap(),
-            ["call 555 0100", "sms 555 0100 running late"]
+            [
+                "call 555 0100",
+                "sms 555 0100 running late",
+                "whatsapp 555 0100 on my way"
+            ]
         );
         finish(assistant, dir);
     }

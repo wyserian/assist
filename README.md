@@ -48,7 +48,7 @@ Version 0.7.0. Pre-release: the desktop, the phone app and the link between them
 - **Desktop.** Open, close and switch apps (found automatically on Windows), scripts, the system shell
   (`$ ls`), screenshots, screen OCR (Windows), screen and audio recording, transcription,
   bulk rename with undo, web search.
-- **Phone app.** Calls, texts by contact name, volume, lock, open apps, screenshots, screen
+- **Phone app.** Calls, texts and WhatsApp messages by contact name, volume, lock, open apps, screenshots, screen
   OCR, recording, battery rules, push-to-talk and a hands-free wake word.
 - **Computer and phone together.** Pair the phone with a QR code. Say "call mom" on the
   computer and the phone makes the call. A phone that is away is woken by push.

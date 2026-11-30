@@ -1,4 +1,4 @@
-# SMS and calls to configured contacts ([contacts] in config.toml).
+# SMS, WhatsApp and calls to configured contacts ([contacts] in config.toml).
 
 [send_sms]
 slots = { contact = "list:contacts", text = "text" }
@@ -7,6 +7,18 @@ confirm = "Text {contact}: {text}?"
 reply = "Sending."
 phrases = [
     "(send (a)? (message|text|sms)|text|message) (to)? .contact. ((saying|that) .text.)?",
+]
+
+# WhatsApp opens the chat with the message typed in; you tap Send.
+[send_whatsapp]
+slots = { contact = "list:contacts", text = "text" }
+ask = { contact = "To whom?", text = "What's the message?" }
+confirm = "WhatsApp {contact}: {text}?"
+reply = "Opening WhatsApp."
+phrases = [
+    "whatsapp .contact. ((saying|that) .text.)?",
+    "send (a)? whatsapp (message)? (to)? .contact. ((saying|that) .text.)?",
+    "(message|text) .contact. on whatsapp ((saying|that) .text.)?",
 ]
 
 [call]

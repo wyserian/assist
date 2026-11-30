@@ -60,6 +60,17 @@ class AndroidPhone(
         sms.sendMultipartTextMessage(number, null, sms.divideMessage(text), null, null)
     }
 
+    // shortcut: wa.me needs the number with its country code; a contact saved without one
+    // opens no chat. Add the SIM's calling code when such contacts are common.
+    override fun sendWhatsapp(number: String, text: String) {
+        val digits = number.filter(Char::isDigit).let { if (number.trimStart().startsWith("00")) it.removePrefix("00") else it }
+        if (digits.isEmpty()) throw PhoneException.Failed("That contact has no number.")
+        val app = WHATSAPP.firstOrNull { context.packageManager.getLaunchIntentForPackage(it) != null }
+            ?: throw PhoneException.Failed("WhatsApp is not installed.")
+        val chat = Uri.parse("https://wa.me/$digits?text=${Uri.encode(text)}")
+        context.startActivity(Intent(Intent.ACTION_VIEW, chat).setPackage(app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
     override fun setVolume(percent: UByte) {
         val audio = context.getSystemService(AudioManager::class.java)
         val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
@@ -124,6 +135,9 @@ class AndroidPhone(
 
 /** Where screenshots go: the gallery's Pictures folder. */
 private const val GALLERY = "Pictures/Assist"
+
+/** WhatsApp, then WhatsApp Business. */
+private val WHATSAPP = listOf("com.whatsapp", "com.whatsapp.w4b")
 
 /** The phone's contacts and launcher apps, for the core to match names against. */
 object PhoneLists {

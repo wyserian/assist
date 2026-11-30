@@ -52,7 +52,7 @@ Each action declares capabilities. For each capability and trust level the table
 | `fs.write` | `save`, file writes | confirm | confirm | confirm | confirm | confirm |
 | `delete` | forget, deletes | confirm | confirm | confirm | confirm | confirm |
 | `rename.bulk` | rename, undo | confirm | confirm | confirm | confirm | confirm |
-| `send` | call, send_sms | confirm | confirm | confirm | confirm | confirm |
+| `send` | call, send_sms, send_whatsapp | confirm | confirm | confirm | confirm | confirm |
 | `net.scan` | network tools (planned) | confirm | deny | deny | deny | deny |
 | `secrets.write` | setting secrets | allow | deny | deny | deny | deny |
 | `config.write` | changing settings | allow | deny | deny | deny | deny |

@@ -1,4 +1,4 @@
-//! Phone actions (PLAN.md section 7.2): open an app, call, text, set the volume, lock the
+//! Phone actions (PLAN.md section 7.2): open an app, call, text, WhatsApp, set the volume, lock the
 //! screen, take a screenshot, read the screen and record. Policy, confirmation, contact
 //! matching, OCR and how long a recording runs stay in the core; the app does the platform
 //! call through [`Phone`], which Kotlin implements.
@@ -22,6 +22,8 @@ pub trait Phone: Send + Sync {
     fn call(&self, number: String) -> Result<(), PhoneError>;
     /// Sends `text` to this number as an SMS.
     fn send_sms(&self, number: String, text: String) -> Result<(), PhoneError>;
+    /// Opens WhatsApp on this number's chat with `text` typed in; the user taps Send.
+    fn send_whatsapp(&self, number: String, text: String) -> Result<(), PhoneError>;
     /// Sets the media volume, 0 to 100.
     fn set_volume(&self, percent: u8) -> Result<(), PhoneError>;
     /// Locks the screen.
@@ -112,6 +114,7 @@ enum Request {
     OpenApp(String),
     Call(String),
     Sms(String, String),
+    WhatsApp(String, String),
     Volume(u8),
     Lock,
     Screenshot(String),
@@ -149,6 +152,7 @@ impl Request {
             }
             "call" => Ok(Self::Call(number()?)),
             "send_sms" => Ok(Self::Sms(number()?, slot("text"))),
+            "send_whatsapp" => Ok(Self::WhatsApp(number()?, slot("text"))),
             "set_volume" => slot("level")
                 .parse::<u8>()
                 .ok()
@@ -180,6 +184,7 @@ impl Request {
             Self::OpenApp(package) => done(phone.open_app(package)),
             Self::Call(number) => done(phone.call(number)),
             Self::Sms(number, text) => done(phone.send_sms(number, text)),
+            Self::WhatsApp(number, text) => done(phone.send_whatsapp(number, text)),
             Self::Volume(level) => done(phone.set_volume(level)),
             Self::Lock => done(phone.lock()),
             Self::Screenshot(name) => phone.screenshot(name).map(|saved| vec![saved]),

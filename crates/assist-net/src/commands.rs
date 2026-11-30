@@ -34,6 +34,8 @@ pub static OPEN_APP: Manifest = manifest("open_app", &[Capability::Apps]);
 pub static CALL: Manifest = manifest("call", &[Capability::Send]);
 /// "text mom saying ...".
 pub static SEND_SMS: Manifest = manifest("send_sms", &[Capability::Send]);
+/// "whatsapp mom saying ...": opens the chat with the text ready; the owner taps Send.
+pub static SEND_WHATSAPP: Manifest = manifest("send_whatsapp", &[Capability::Send]);
 /// "volume 40".
 pub static SET_VOLUME: Manifest = manifest("set_volume", &[Capability::Media]);
 /// "lock the phone".
@@ -56,10 +58,11 @@ pub static RECORD: Manifest = Manifest {
 };
 
 /// Every phone command.
-pub static PHONE: [&Manifest; 8] = [
+pub static PHONE: [&Manifest; 9] = [
     &OPEN_APP,
     &CALL,
     &SEND_SMS,
+    &SEND_WHATSAPP,
     &SET_VOLUME,
     &LOCK,
     &SCREENSHOT,

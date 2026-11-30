@@ -86,6 +86,21 @@ command = "send_sms"
 slots = { contact = "mom", text = "dinner is ready" }
 
 [[case]]
+text = "whatsapp mom saying on my way"
+command = "send_whatsapp"
+slots = { contact = "mom", text = "on my way" }
+
+[[case]]
+text = "send a whatsapp message to dad saying call me"
+command = "send_whatsapp"
+slots = { contact = "dad", text = "call me" }
+
+[[case]]
+text = "message mom on whatsapp that dinner is ready"
+command = "send_whatsapp"
+slots = { contact = "mom", text = "dinner is ready" }
+
+[[case]]
 text = "call dad"
 command = "call"
 slots = { contact = "dad" }
