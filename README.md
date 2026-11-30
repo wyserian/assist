@@ -14,7 +14,7 @@ Sending.
 > run build | filter error | save build-errors.txt
 ```
 
-Version 0.8.0. Pre-release: the desktop, the phone app, the link between them and messaging work; see
+Version 0.9.0. Pre-release: the desktop, the phone app, the link between them, messaging, plugins and optional AI work; see
 [Status](#status) for what comes next.
 
 ## Contents
@@ -192,7 +192,8 @@ More in [docs/security.md](docs/security.md).
 | 4 | Android app | Done (v0.6.0) |
 | 5 | Multiple devices | Done (v0.7.0): pairing, phone commands from the computer, push wake, Nodes tab, Telegram bot, local webhooks |
 | 6 | Messaging as you | Done (v0.8.0): WhatsApp, phone notifications (read, mirrored, in rules), Telegram from your own account |
-| 7 to 9 | Plugins and optional AI, dev tooling, hardware (with MQTT and Home Assistant) | Planned |
+| 7 | Plugins and optional AI | Done (v0.9.0): AI fallback with conversation, rephrasing and memory suggestions, planned autopilot goals, MCP plugins. MCP server and echo cancellation deferred |
+| 8 to 9 | Dev and security tooling, hardware (with MQTT and Home Assistant) | Planned |
 
 ## Building from source
 

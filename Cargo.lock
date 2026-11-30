@@ -258,7 +258,7 @@ dependencies = [
 
 [[package]]
 name = "assist-actions"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "assist-core",
  "assist-voice",
@@ -281,7 +281,7 @@ dependencies = [
 
 [[package]]
 name = "assist-ai"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "assist-core",
  "reqwest",
@@ -293,7 +293,7 @@ dependencies = [
 
 [[package]]
 name = "assist-cli"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "anyhow",
  "assist-actions",
@@ -323,7 +323,7 @@ dependencies = [
 
 [[package]]
 name = "assist-core"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "assist-proto",
  "bzip2 0.6.1",
@@ -345,7 +345,7 @@ dependencies = [
 
 [[package]]
 name = "assist-ffi"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "assist-actions",
  "assist-core",
@@ -362,7 +362,7 @@ dependencies = [
 
 [[package]]
 name = "assist-mcp"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "assist-core",
  "rmcp",
@@ -373,7 +373,7 @@ dependencies = [
 
 [[package]]
 name = "assist-net"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "assist-core",
  "assist-proto",
@@ -386,7 +386,7 @@ dependencies = [
 
 [[package]]
 name = "assist-proto"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -396,7 +396,7 @@ dependencies = [
 
 [[package]]
 name = "assist-server"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "assist-ai",
  "assist-core",
@@ -419,7 +419,7 @@ dependencies = [
 
 [[package]]
 name = "assist-telegram"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "assist-core",
  "assist-proto",
@@ -434,7 +434,7 @@ dependencies = [
 
 [[package]]
 name = "assist-voice"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "anyhow",
  "assist-core",
@@ -1994,14 +1994,12 @@ dependencies = [
 
 [[package]]
 name = "generator"
-version = "0.8.12"
+version = "0.8.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ea6c6a73cd1aa4f4f00c02b109fa55d3a9d6ecc2fc4f53177b74ed6ee23b0c53"
+checksum = "66831419d9074e766421508dff218bf79d99616bc5e56e34599d3b433714a4a4"
 dependencies = [
- "cc",
  "libc",
  "log",
- "rustversion",
  "windows-core 0.100.0",
  "windows-sys 0.61.2",
 ]
