@@ -53,8 +53,8 @@ Version 0.7.0. Pre-release: the desktop, the phone app and the link between them
   hands-free wake word.
 - **Computer and phone together.** Pair the phone with a QR code. Say "call mom" on the
   computer and the phone makes the call. A phone that is away is woken by push.
-- **Telegram.** Talk to assist from anywhere through your own Telegram bot; shell stays off
-  unless you allow it.
+- **Telegram.** Talk to assist from anywhere through your own Telegram bot (shell stays off
+  unless you allow it), and let it send and read messages as you from your own account.
 - **Dashboard.** A local web page with chat, jobs, pending confirmations, memory, autopilot,
   secrets, commands, settings, audit log, paired devices and connected clients.
 
@@ -137,7 +137,7 @@ The full list is in [docs/commands.md](docs/commands.md).
 | [Dashboard](docs/dashboard.md) | The web control panel, tab by tab |
 | [Android app](docs/android.md) | Building, installing, permissions and using the phone app |
 | [Devices](docs/devices.md) | Pairing the phone, running phone commands from the computer, push wake-ups |
-| [Telegram](docs/telegram.md) | Talking to assist from Telegram |
+| [Telegram](docs/telegram.md) | The Telegram bot, and your own Telegram account |
 | [Security](docs/security.md) | Trust levels, confirmations, policy, secrets, audit log, network |
 | [Development](docs/development.md) | Workspace, build recipes, tests, code rules, contributing |
 

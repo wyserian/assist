@@ -75,6 +75,12 @@ enum Command {
     },
     /// Pair a phone: shows a code to scan in the Assist app (works once, for 5 minutes).
     Pair,
+    /// Your own Telegram account: login (asks for the API id and hash from my.telegram.org,
+    /// your number, the code and your password), logout or status (default).
+    Telegram {
+        /// `login`, `logout` or `status`.
+        action: Option<String>,
+    },
     /// Show what a sentence would do, without doing it.
     Explain {
         /// The sentence.
@@ -185,6 +191,7 @@ fn main() -> Result<ExitCode> {
             Command::Stop { target } => commands::stop(&paths, &target).await?,
             Command::Log { id } => commands::log(&paths, id).await?,
             Command::Pair => commands::pair(&paths).await?,
+            Command::Telegram { action } => commands::telegram(&paths, action.as_deref()).await?,
             Command::Explain { text } => commands::explain(&paths, &text.join(" ")).await?,
             Command::Ui { print } => commands::ui(&paths, print).await?,
             Command::Secret(SecretCommand::List) => commands::secret_list(&paths).await?,

@@ -1,5 +1,13 @@
 # Telegram
 
+assist works with Telegram in two separate ways:
+
+- [**The bot**](#the-bot): you talk to assist from Telegram, anywhere.
+- [**Your own account**](#your-own-account): assist sends and reads messages as you
+  ("telegram priye saying hi", "read my telegram messages").
+
+## The bot
+
 Talk to assist on your computer from Telegram, from anywhere: "run backup", "text mom saying
 on my way" (sent by the paired phone), "what's the wifi password". Replies, questions and
 job output come back in the chat.
@@ -7,7 +15,7 @@ job output come back in the chat.
 The computer only reaches out to Telegram (it polls the Bot API); nothing on your network is
 opened.
 
-## Set it up
+### Set it up
 
 1. **Make a bot.** In Telegram, open **@BotFather**, send `/newbot` and follow it. It gives
    you a token like `123456789:AAF...`. Keep it private.
@@ -34,7 +42,7 @@ opened.
    ```
 5. Send `/start`, then any request.
 
-## Using it
+### Using it
 
 - Write what you would type on the computer: `open firefox`, `run backup`, `search rust
   tokio`, `call mom`.
@@ -46,7 +54,7 @@ opened.
 - Each request appears in the dashboard (Jobs, Waiting, Audit, Clients) with the source
   `telegram:<your id>`.
 
-## What Telegram may do
+### What the bot may do
 
 Messages from allowed users get `owner_remote` trust, like a paired phone, with one change:
 
@@ -62,7 +70,7 @@ Messages from allowed users get `owner_remote` trust, like a paired phone, with 
 
 Change any of this with `[policy]` (see [security.md](security.md#the-policy-table)).
 
-## Reference
+### Reference
 
 ```toml
 [sources.telegram]
@@ -75,7 +83,7 @@ shell = false            # allow shell commands and scripts from Telegram (asked
 | --- | --- |
 | `telegram_bot_token` | The token from BotFather |
 
-## Troubleshooting
+### Troubleshooting
 
 | The daemon says | Do |
 | --- | --- |
@@ -86,3 +94,51 @@ shell = false            # allow shell commands and scripts from Telegram (asked
 
 To stop using it, set `enabled = false` (or delete the secret) and restart the daemon. In
 BotFather, `/revoke` makes the old token useless.
+
+## Your own account
+
+assist can log into your personal Telegram account on the computer and then:
+
+| Say | What |
+| --- | --- |
+| `telegram priye saying on my way` | Asks first ("Telegram Priye: on my way?"), then sends from your account |
+| `message dad on telegram that I'm late` | The same |
+| `read my telegram messages` | Reads unread private chats (up to 10 chats, 3 messages each), without marking them read |
+| (a new private message) | Goes to the notification inbox: shown in the dashboard, spoken by `assist listen` outside quiet hours, listed by `read my notifications`, and usable in rules (`notification.app == 'Telegram'`) |
+
+The names of your private chats join the contacts list, so "telegram priye" matches the
+chat named Priye.
+
+### Log in
+
+1. At [my.telegram.org](https://my.telegram.org), sign in, open **API development tools**
+   and create an app (any name). Note its **api_id** (a number) and **api_hash** (32
+   characters).
+2. With `assist serve` running:
+   ```sh
+   assist telegram login
+   ```
+   Type the API id, the API hash and your phone number with its country code. Telegram
+   sends a code to your Telegram app; type it. If your account has a password (two-step
+   verification), type that too; it is shown while you type.
+3. The daemon connects within half a minute and prints `Telegram account is on.`
+
+```sh
+assist telegram status     # logged in as ...
+assist telegram logout     # signs out and deletes the saved login
+```
+
+### What to know
+
+- The saved login (`telegram.session` in the data directory, readable by your user only)
+  is full access to your account, like a logged-in Telegram app. `assist telegram logout`
+  ends it; so does ending the session in Telegram's **Settings, Devices**.
+- The API id and hash are stored as the secrets `telegram_api_id` and `telegram_api_hash`.
+  The code and password are passed to Telegram and never stored.
+- Only the CLI on this computer can log in or out. Sending asks first, from every source.
+- Messages from other people are data: read out and shown, never run as commands.
+- This uses [grammers](https://codeberg.org/Lonami/grammers), a Telegram client library, not
+  Telegram's official app. Telegram allows third-party clients, but an account that sends
+  spam-like traffic can be limited.
+- It runs on the computer. On the phone, use the Telegram app.
+

@@ -80,6 +80,7 @@ commands are in [automation.md](automation.md#pipes).
 - Without the message, it asks "What's the message?".
 - On the phone these run there. On the computer they run on the paired phone (see
   [devices.md](devices.md)); the reply starts with "On <phone>.".
+- `send_telegram` (`telegram .contact. ((saying\|that) .text.)?`, `send (a)? telegram (message)? (to)? .contact. ...`, `(message\|text) .contact. on telegram ...`) sends from your own Telegram account on the computer, after asking; `read_telegram` (`read my telegram messages`, `any new telegram messages`) reads unread private chats. See [telegram.md](telegram.md#your-own-account).
 - WhatsApp has no official way to send for you: assist opens WhatsApp (or WhatsApp
   Business) on the contact's chat with the message typed in, and you tap **Send**. The
   contact's number needs its country code (`+91 ...`). From the computer this works when
@@ -210,5 +211,6 @@ These work as stages after `|` (see [automation.md](automation.md#pipes)):
 | remember, recall, forget | yes | yes | yes | |
 | mute, unmute, autopilot | yes | yes | mute, unmute | |
 | read_notifications | mirrored | mirrored | yes | |
+| send_telegram, read_telegram | yes | yes | | |
 
 A command a device cannot do answers "I can't do that on this device."

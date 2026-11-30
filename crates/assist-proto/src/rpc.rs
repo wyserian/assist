@@ -50,6 +50,57 @@ pub const COMMANDS_LIST: &str = "commands.list";
 /// for a few minutes and once. CLI only.
 pub const PAIR_START: &str = "pair.start";
 
+/// Telegram login step 1 (CLI only): [`TelegramLogin`]; Telegram sends the owner a code.
+pub const TELEGRAM_LOGIN: &str = "telegram.login";
+/// Step 2 (CLI only): [`TelegramCode`]; result [`TelegramStep`].
+pub const TELEGRAM_CODE: &str = "telegram.code";
+/// Step 3, when the account has a password (CLI only): [`TelegramPassword`]; result
+/// [`TelegramStep`].
+pub const TELEGRAM_PASSWORD: &str = "telegram.password";
+/// Logs out and deletes the saved login (CLI only).
+pub const TELEGRAM_LOGOUT: &str = "telegram.logout";
+/// The logged-in name, or none.
+pub const TELEGRAM_STATUS: &str = "telegram.status";
+
+/// [`TELEGRAM_LOGIN`] params, from my.telegram.org and the owner.
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TelegramLogin {
+    /// The API id.
+    pub api_id: i32,
+    /// The API hash.
+    pub api_hash: String,
+    /// The account's phone number with its country code.
+    pub phone: String,
+}
+
+/// [`TELEGRAM_CODE`] params.
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TelegramCode {
+    /// The code Telegram sent.
+    pub code: String,
+}
+
+/// [`TELEGRAM_PASSWORD`] params.
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TelegramPassword {
+    /// The two-step verification password.
+    pub password: String,
+}
+
+/// Where a Telegram login stands.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TelegramStep {
+    /// Logged in as this name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// The account's password is needed next.
+    #[serde(default)]
+    pub password: bool,
+    /// The password's hint, if it has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hint: Option<String>,
+}
+
 /// A sentence that matched no command.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Miss {

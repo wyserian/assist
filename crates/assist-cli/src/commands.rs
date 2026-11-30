@@ -7,7 +7,8 @@ use std::process::ExitCode;
 use anyhow::{bail, Result};
 use assist_proto::rpc::{
     self, AutopilotSet, Explain, Explanation, GoalStatus, JobRef, MemoryForget, MemoryRecord,
-    NodeEntry, NodeRef, Otp, SecretEntry, SecretName, SecretSet,
+    NodeEntry, NodeRef, Otp, SecretEntry, SecretName, SecretSet, TelegramCode, TelegramLogin,
+    TelegramPassword, TelegramStep,
 };
 use assist_proto::{JobState, JobSummary, JobUpdate, Stream};
 
@@ -137,6 +138,69 @@ pub async fn autopilot(paths: &Paths, action: Option<&str>, goal: Option<String>
 }
 
 /// Lists memory records, or forgets one (`forget <id>`) or all (`forget all`).
+/// `assist telegram [login|logout|status]`: the owner's Telegram account in the daemon. The
+/// owner types every step; nothing typed here is kept by this program.
+pub async fn telegram(paths: &Paths, action: Option<&str>) -> Result<()> {
+    let mut client = Client::connect(paths.data(), false).await?;
+    match action.unwrap_or("status") {
+        "status" => {
+            let name: Option<String> = client.call(rpc::TELEGRAM_STATUS, ()).await?;
+            match name {
+                Some(name) => println!("Telegram: logged in as {}.", printable(&name)),
+                None => println!("Telegram: not logged in. Log in with: assist telegram login"),
+            }
+        }
+        "login" => {
+            println!("Get an API id and hash at https://my.telegram.org (API development tools).");
+            let api_id = read_line("API id: ").await?;
+            let Ok(api_id) = api_id.trim().parse::<i32>() else {
+                bail!("the API id is a number");
+            };
+            let api_hash = read_line("API hash: ").await?;
+            let phone = read_line("Phone number with country code (+91...): ").await?;
+            let login = TelegramLogin {
+                api_id,
+                api_hash,
+                phone,
+            };
+            let _: bool = client.call(rpc::TELEGRAM_LOGIN, login).await?;
+            let mut step: TelegramStep = loop {
+                let code = read_line("The code Telegram sent you: ").await?;
+                match client.call(rpc::TELEGRAM_CODE, TelegramCode { code }).await {
+                    Ok(step) => break step,
+                    Err(err) if err.to_string().contains("wrong") => println!("{err}"),
+                    Err(err) => return Err(err),
+                }
+            };
+            while step.password {
+                if let Some(hint) = &step.hint {
+                    println!("Password hint: {}", printable(hint));
+                }
+                let password = read_line("Your Telegram password (shown while typing): ").await?;
+                match client
+                    .call(rpc::TELEGRAM_PASSWORD, TelegramPassword { password })
+                    .await
+                {
+                    Ok(next) => step = next,
+                    Err(err) if err.to_string().contains("wrong") => println!("{err}"),
+                    Err(err) => return Err(err),
+                }
+            }
+            let name = step.name.unwrap_or_default();
+            println!(
+                "Logged in as {}. The daemon connects within half a minute.",
+                printable(&name)
+            );
+        }
+        "logout" => {
+            let _: bool = client.call(rpc::TELEGRAM_LOGOUT, ()).await?;
+            println!("Logged out of Telegram; the saved login is deleted.");
+        }
+        _ => bail!("use: assist telegram [login|logout|status]"),
+    }
+    Ok(())
+}
+
 /// Lists the paired devices, or removes one by name or key (`remove <device>`).
 pub async fn nodes(paths: &Paths, action: Option<&str>, target: Option<&str>) -> Result<()> {
     let mut client = Client::connect(paths.data(), false).await?;

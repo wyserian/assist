@@ -21,6 +21,24 @@ phrases = [
     "(message|text) .contact. on whatsapp ((saying|that) .text.)?",
 ]
 
+# Telegram from the owner's own account (assist telegram login), on the computer.
+[send_telegram]
+slots = { contact = "list:contacts", text = "text" }
+ask = { contact = "To whom?", text = "What's the message?" }
+confirm = "Telegram {contact}: {text}?"
+phrases = [
+    "telegram .contact. ((saying|that) .text.)?",
+    "send (a)? telegram (message)? (to)? .contact. ((saying|that) .text.)?",
+    "(message|text) .contact. on telegram ((saying|that) .text.)?",
+]
+
+[read_telegram]
+phrases = [
+    "(read|show) (me)? (my)? (unread|new)? telegram (messages|chats)?",
+    "any (new|unread)? telegram messages",
+    "(what's|what is) new on telegram",
+]
+
 [call]
 slots = { contact = "list:contacts" }
 confirm = "Call {contact}?"

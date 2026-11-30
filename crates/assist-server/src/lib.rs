@@ -45,6 +45,7 @@ mod telegram;
 
 pub use auth::{load_or_create_token, Credential};
 use auth::{Auth, Refusal};
+pub use conn::learn_contacts;
 pub use devices::{proxies, Devices};
 pub use nodes::Nodes;
 
@@ -67,6 +68,8 @@ pub struct Services {
     pub notices: tokio::sync::broadcast::Sender<assist_proto::Notice>,
     /// Notifications paired phones mirror here, for "read my notifications" and the rules.
     pub inbox: assist_core::notifications::Inbox,
+    /// The owner's Telegram account, if this daemon offers it.
+    pub telegram: Option<assist_telegram::Telegram>,
     /// The user phrase file that `phrases.add` writes to.
     pub user_phrases: Option<PathBuf>,
     /// The config file that `settings.set` edits.
@@ -105,6 +108,7 @@ pub async fn serve(
         hook_calls: hooks::Calls::default(),
     }));
     tokio::spawn(nodes::accept(state.clone(), stop.clone()));
+    tokio::spawn(conn::announce(state.clone(), stop.clone()));
     #[cfg(feature = "telegram")]
     tokio::spawn(telegram::run(state.clone(), stop.clone()));
     let app = Router::new()

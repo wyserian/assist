@@ -130,8 +130,10 @@ pub struct Assistant {
     pub stop: CancellationToken,
     /// Paired devices connected to the daemon, which run the phone commands.
     pub devices: Arc<assist_server::Devices>,
-    /// Notifications a paired phone mirrors here.
+    /// Notifications a paired phone mirrors here, and new Telegram messages.
     pub inbox: Inbox,
+    /// The owner's Telegram account (`assist telegram login`).
+    pub telegram: assist_telegram::Telegram,
 }
 
 impl Assistant {
@@ -162,6 +164,8 @@ impl Assistant {
         let mut actions = assist_actions::builtin();
         actions.push(Arc::new(crate::shutdown::Shutdown { stop: stop.clone() }));
         actions.push(assist_actions::notifications::action(inbox.clone()));
+        let telegram = assist_telegram::Telegram::new(&paths.data, secrets.clone(), inbox.clone());
+        actions.extend(telegram.actions());
         // Phone commands this computer lacks (call, text, ...) run on a paired phone.
         let devices = Arc::new(assist_server::Devices::default());
         let local: Vec<&str> = actions.iter().map(|a| a.manifest().name).collect();
@@ -200,6 +204,7 @@ impl Assistant {
             stop,
             devices,
             inbox,
+            telegram,
         })
     }
 

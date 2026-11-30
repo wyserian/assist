@@ -113,6 +113,24 @@ text = "what did I miss"
 command = "read_notifications"
 
 [[case]]
+text = "telegram mom saying on my way"
+command = "send_telegram"
+slots = { contact = "mom", text = "on my way" }
+
+[[case]]
+text = "message dad on telegram that I'm late"
+command = "send_telegram"
+slots = { contact = "dad", text = "i'm late" }
+
+[[case]]
+text = "read my telegram messages"
+command = "read_telegram"
+
+[[case]]
+text = "any new telegram messages"
+command = "read_telegram"
+
+[[case]]
 text = "call dad"
 command = "call"
 slots = { contact = "dad" }

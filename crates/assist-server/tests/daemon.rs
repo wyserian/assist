@@ -161,6 +161,7 @@ async fn start_with(name: &str, toml: &str) -> Daemon {
         facts: Facts::default(),
         notices: notices.clone(),
         inbox: assist_core::notifications::Inbox::default(),
+        telegram: None,
         scheduler,
         engine,
         store,

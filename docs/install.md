@@ -105,6 +105,7 @@ The data directory holds (all readable by your user only):
 | `voiceprint.txt` | Your voiceprint, after `assist enroll` |
 | `node.key` | This device's network key, for pairing |
 | `peers.json` | Paired devices |
+| `telegram.session` | Your Telegram login, after `assist telegram login` |
 | `undo/<job>.json` | Undo records of bulk renames |
 
 Secret values are not in the data directory: they are in the OS keystore (Windows Credential

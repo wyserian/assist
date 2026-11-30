@@ -48,6 +48,7 @@ pub async fn run(paths: Paths) -> Result<()> {
         facts: assistant.facts.clone(),
         notices: notices.clone(),
         inbox: assistant.inbox.clone(),
+        telegram: Some(assistant.telegram.clone()),
         store: assistant.store.clone(),
         audit: Some(assistant.audit.clone()),
         secrets: assistant.secrets.clone(),
@@ -77,6 +78,13 @@ pub async fn run(paths: Paths) -> Result<()> {
         paths.data().clone(),
         notices,
     );
+    let (telegram, engine) = (assistant.telegram.clone(), assistant.engine.clone());
+    let telegram_stop = assistant.stop.child_token();
+    let telegram_stopped = telegram_stop.clone();
+    let telegram_task = tokio::spawn(async move {
+        let names = move |names| assist_server::learn_contacts(&engine, names);
+        telegram.run(names, telegram_stop).await;
+    });
     let stop = assistant.stop.clone();
     let result = serve(services, listener, async move {
         tokio::select! {
@@ -94,6 +102,9 @@ pub async fn run(paths: Paths) -> Result<()> {
     while assistant.scheduler.active() > 0 && tokio::time::Instant::now() < deadline {
         tokio::time::sleep(Duration::from_millis(50)).await;
     }
+    // Saves the Telegram update position before the process ends.
+    telegram_stopped.cancel();
+    let _ = tokio::time::timeout(STOP_WAIT, telegram_task).await;
     let _ = std::fs::remove_file(&addr_file);
     if let Some(endpoint) = endpoint {
         endpoint.close().await;

@@ -226,7 +226,7 @@ impl Conn {
                 }
             }
             if !hello.contacts.is_empty() {
-                self.learn_contacts(hello.contacts);
+                learn_contacts(&self.state.services.engine, hello.contacts);
             }
         }
         if let Some(cwd) = hello.cwd.map(PathBuf::from).filter(|p| p.is_dir()) {
@@ -248,37 +248,17 @@ impl Conn {
         message.answer(Kind::Hello, HUB, ours)
     }
 
-    /// A paired phone's notification: kept for "read my notifications", passed to the
-    /// rules, and shown and spoken on this computer outside quiet hours.
+    /// A paired phone's notification joins this computer's inbox (see [`announce`]).
     fn mirrored(&self, notification: Notification) {
-        let services = &self.state.services;
-        let notification = assist_core::notifications::Notification::new(
-            &notification.app,
-            &notification.title,
-            &notification.text,
-            notification.at,
-        );
-        let line = notification.line();
-        services.inbox.push(notification);
-        let config = services.engine.get().config().proactive.clone();
-        if !assist_core::proactive::quiet_now(&config, &jiff::ZonedDateTime::now()) {
-            let _ = services.notices.send(Notice {
-                rule: "notifications".to_owned(),
-                text: line,
-            });
-        }
-    }
-
-    /// A paired phone's contact names join the hub's `[contacts]`, so "text mom" matches
-    /// here; the numbers stay on the phone, which runs the command.
-    fn learn_contacts(&self, names: Vec<String>) {
-        let live = &self.state.services.engine;
-        let engine = live.get();
-        let mut config = engine.config().clone();
-        config.add_found_contacts(names.into_iter().map(|name| (name, String::new())));
-        if let Ok(updated) = engine.with_config(Arc::new(config)) {
-            live.set(Arc::new(updated));
-        }
+        self.state
+            .services
+            .inbox
+            .push(assist_core::notifications::Notification::new(
+                &notification.app,
+                &notification.title,
+                &notification.text,
+                notification.at,
+            ));
     }
 
     fn utterance(&mut self, message: &Envelope, utterance: &Utterance) -> Envelope {
@@ -377,5 +357,43 @@ async fn next(outbox: &mut Option<mpsc::Receiver<Envelope>>) -> Option<Envelope>
     match outbox {
         Some(queue) => queue.recv().await,
         None => std::future::pending().await,
+    }
+}
+
+/// Contact names from elsewhere (a paired phone, the Telegram account) join `[contacts]`, so
+/// "text mom" and "telegram priye" match here; numbers, if any, stay where the command runs.
+pub fn learn_contacts(live: &assist_core::dialog::LiveEngine, names: Vec<String>) {
+    let engine = live.get();
+    let mut config = engine.config().clone();
+    config.add_found_contacts(names.into_iter().map(|name| (name, String::new())));
+    if let Ok(updated) = engine.with_config(Arc::new(config)) {
+        live.set(Arc::new(updated));
+    }
+}
+
+/// Shows and speaks each notification that reaches the inbox (a paired phone's, a Telegram
+/// message) on the clients subscribed to notices, outside quiet hours, until `stop`.
+pub(crate) async fn announce(state: AppState, stop: tokio_util::sync::CancellationToken) {
+    let services = &state.services;
+    let mut feed = services.inbox.subscribe();
+    loop {
+        let notification = tokio::select! {
+            () = stop.cancelled() => return,
+            next = feed.recv() => match next {
+                Ok(notification) => notification,
+                Err(RecvError::Lagged(_)) => continue,
+                Err(RecvError::Closed) => return,
+            },
+        };
+        let engine = services.engine.get();
+        if !assist_core::proactive::quiet_now(
+            &engine.config().proactive,
+            &jiff::ZonedDateTime::now(),
+        ) {
+            let _ = services.notices.send(Notice {
+                rule: "notifications".to_owned(),
+                text: notification.line(),
+            });
+        }
     }
 }

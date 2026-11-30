@@ -14,7 +14,8 @@ use assist_core::{autopilot, memory};
 use assist_proto::rpc::{
     self, AuditPage, AutopilotSet, ClientRef, CommandEntry, CommandSetting, DialogAnswer, Explain,
     GoalStatus, History, JobRef, MemoryForget, Miss, MissText, NodeRef, Otp, PhraseAdd,
-    SecretEntry, SecretName, SecretSet, SettingChange, SettingResult, Settings,
+    SecretEntry, SecretName, SecretSet, SettingChange, SettingResult, Settings, TelegramCode,
+    TelegramLogin, TelegramPassword, TelegramStep,
 };
 use assist_proto::{JobState, Rpc, RpcResult};
 use serde::de::DeserializeOwned;
@@ -423,6 +424,11 @@ async fn dispatch(conn: &mut Conn, method: &str, params: Value) -> Result<RpcRes
             nodes.devices.forget(&node.id);
             RpcResult::ok(removed)
         }
+        rpc::TELEGRAM_LOGIN
+        | rpc::TELEGRAM_CODE
+        | rpc::TELEGRAM_PASSWORD
+        | rpc::TELEGRAM_LOGOUT
+        | rpc::TELEGRAM_STATUS => telegram(conn, method, params).await?,
         rpc::AUTH_OTP => {
             // Only the token holder can let a browser in.
             if conn.credential != Credential::Token {
@@ -439,6 +445,62 @@ async fn dispatch(conn: &mut Conn, method: &str, params: Value) -> Result<RpcRes
             RpcResult::ok(Otp { code })
         }
         other => RpcResult::err("unknown_method", format!("no method {other}")),
+    })
+}
+
+/// The Telegram account's login steps; they give the account away, so only the CLI (the
+/// token holder) may take them. Codes and passwords are passed on, never kept or logged.
+async fn telegram(conn: &Conn, method: &str, params: Value) -> Result<RpcResult, RpcResult> {
+    let account = conn
+        .state
+        .services
+        .telegram
+        .clone()
+        .ok_or_else(|| RpcResult::err("unavailable", "this daemon has no Telegram account"))?;
+    if method == rpc::TELEGRAM_STATUS {
+        return Ok(RpcResult::ok(account.status().await));
+    }
+    if conn.credential != Credential::Token {
+        return Err(RpcResult::err(
+            "denied",
+            "only the CLI can log into Telegram",
+        ));
+    }
+    let failed = |why: String| RpcResult::err("failed", why);
+    let step = |step: assist_telegram::Step| match step {
+        assist_telegram::Step::Done(name) => TelegramStep {
+            name: Some(name),
+            password: false,
+            hint: None,
+        },
+        assist_telegram::Step::Password(hint) => TelegramStep {
+            name: None,
+            password: true,
+            hint,
+        },
+    };
+    Ok(match method {
+        rpc::TELEGRAM_LOGIN => {
+            let login: TelegramLogin = parse(params)?;
+            account
+                .start_login(login.api_id, &login.api_hash, &login.phone)
+                .await
+                .map_err(failed)?;
+            RpcResult::ok(true)
+        }
+        rpc::TELEGRAM_CODE => {
+            let code: TelegramCode = parse(params)?;
+            RpcResult::ok(step(account.code(&code.code).await.map_err(failed)?))
+        }
+        rpc::TELEGRAM_PASSWORD => {
+            let password: TelegramPassword = parse(params)?;
+            let name = account.password(&password.password).await.map_err(failed)?;
+            RpcResult::ok(step(assist_telegram::Step::Done(name)))
+        }
+        _ => {
+            account.logout().await.map_err(failed)?;
+            RpcResult::ok(true)
+        }
     })
 }
 

@@ -60,7 +60,7 @@ Each action declares capabilities. For each capability and trust level the table
 | `record` | microphone and screen recording | allow | confirm | confirm | deny | deny |
 | `memory.write` | remember | allow | confirm | confirm | deny | deny |
 
-- Telegram is also denied `shell` (shell commands and scripts) unless
+- The Telegram bot is also denied `shell` (shell commands and scripts) unless
   `[sources.telegram] shell = true`.
 - `risky = true` on a command (`[commands.<name>]` or the dashboard) always asks first.
 - `[policy]` in the config replaces single cells (see [config.md](config.md#policy)):
@@ -115,6 +115,9 @@ or deletion breaks the chain. Secrets are redacted. View it in the dashboard's A
 
 ## Memory and privacy
 
+- Your own Telegram login (`assist telegram login`) is kept in `telegram.session`,
+  user-only; it is full access to the account until `assist telegram logout`. Only the
+  CLI can log in or out, and sending always asks first.
 - Phone notifications reach assist only from apps listed in `[notifications] apps`; the
   newest 50 are kept in memory, never on disk, and go to the paired computer only with
   `mirror`.
