@@ -134,6 +134,8 @@ pub struct Assistant {
     pub inbox: Inbox,
     /// The owner's Telegram account (`assist telegram login`).
     pub telegram: assist_telegram::Telegram,
+    /// Running MCP plugins, held so their programs keep running; dropping them stops them.
+    pub _plugins: assist_mcp::Plugins,
 }
 
 impl Assistant {
@@ -166,6 +168,8 @@ impl Assistant {
         actions.push(assist_actions::notifications::action(inbox.clone()));
         let telegram = assist_telegram::Telegram::new(&paths.data, secrets.clone(), inbox.clone());
         actions.extend(telegram.actions());
+        let (tools, plugins) = assist_mcp::start(&config, secrets.clone()).await;
+        actions.extend(tools);
         // Phone commands this computer lacks (call, text, ...) run on a paired phone.
         let devices = Arc::new(assist_server::Devices::default());
         let local: Vec<&str> = actions.iter().map(|a| a.manifest().name).collect();
@@ -205,6 +209,7 @@ impl Assistant {
             devices,
             inbox,
             telegram,
+            _plugins: plugins,
         })
     }
 

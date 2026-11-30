@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/assist-proto", "crates/assist-core", "crates/assist-actions", "crates/assist-server", "crates/assist-cli", "crates/assist-voice", "crates/assist-ffi", "crates/assist-net", "crates/assist-telegram", "crates/assist-ai"]
+members = ["crates/assist-proto", "crates/assist-core", "crates/assist-actions", "crates/assist-server", "crates/assist-cli", "crates/assist-voice", "crates/assist-ffi", "crates/assist-net", "crates/assist-telegram", "crates/assist-ai", "crates/assist-mcp"]
 
 [workspace.package]
 version = "0.8.0"
@@ -20,6 +20,7 @@ assist-core = { path = "crates/assist-core" }
 assist-net = { path = "crates/assist-net" }
 assist-telegram = { path = "crates/assist-telegram" }
 assist-ai = { path = "crates/assist-ai" }
+assist-mcp = { path = "crates/assist-mcp" }
 assist-proto = { path = "crates/assist-proto" }
 assist-voice = { path = "crates/assist-voice" }
 clap = { version = "4", features = ["derive"] }
@@ -34,6 +35,8 @@ keyring = "4"
 # Telegram as the owner (MTProto, pure Rust); the session is our own file, so no libsql.
 grammers-client = { version = "0.12", default-features = false }
 grammers-session = { version = "0.12", default-features = false, features = ["serde"] }
+# MCP client for plugins over stdio (PLAN.md section 4).
+rmcp = { version = "3.12", default-features = false, features = ["client", "transport-child-process"] }
 iroh = { version = "1.5", default-features = false, features = ["tls-ring"] }
 notify = "9"
 # `assist pair` shows the pairing code as a QR code in the terminal (text renderer only).

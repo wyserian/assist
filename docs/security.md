@@ -113,6 +113,13 @@ or deletion breaks the chain. Secrets are redacted. View it in the dashboard's A
   all have limits.
 - GPL programs (speech-dispatcher, ffmpeg builds) run as separate processes, never linked.
 
+## Plugins (MCP)
+
+- A plugin's program is pinned by sha256 and checked before every start.
+- Its tools get only the capabilities granted in config, and the policy decides from those.
+- It starts with a clean environment plus only the secrets mapped to it, as a separate
+  process; its output is untrusted.
+
 ## The AI model
 
 - Off by default (`[ai] enabled`). It only proposes: every proposed command is read back and

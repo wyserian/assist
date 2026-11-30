@@ -301,6 +301,7 @@ impl Scheduler {
                     capabilities: manifest.capabilities.to_vec(),
                     owner_defined: manifest.owner_defined,
                     pipe: manifest.pipe,
+                    about: action.about(),
                 };
                 (name.clone(), info)
             })

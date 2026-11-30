@@ -74,8 +74,8 @@ pub fn missing<'a>(dir: &Path, list: &'a [Model]) -> Vec<&'a Model> {
         .collect()
 }
 
-/// Hex sha256 of a file, read in blocks.
-fn sha256(path: &Path) -> std::io::Result<String> {
+/// Hex sha256 of a file, read in blocks. Blocking.
+pub fn sha256(path: &Path) -> std::io::Result<String> {
     let mut file = File::open(path)?;
     let mut hasher = Sha256::new();
     let mut block = vec![0; 64 * 1024];

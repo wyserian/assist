@@ -37,6 +37,7 @@ Durations are a number with `s`, `m`, `h` or `d`: `30s`, `10m`, `2h`, `1d`.
 | [`[webhooks]`](#webhooks) | HTTP calls that start saved pipes |
 | [`[notifications]`](#notifications) | Which phone apps' notifications assist sees |
 | [`[ai]`](#ai) | The optional AI model |
+| [`[plugins.<name>]`](#pluginsname) | MCP servers whose tools become commands |
 | [`[[schedules]]`](#schedules-triggers-proactive-autopilot) | Timed saved pipes |
 | [`[[triggers]]`](#schedules-triggers-proactive-autopilot) | Saved pipes on facts or folder changes |
 | [`[proactive]`](#schedules-triggers-proactive-autopilot) | Messages it sends unasked |
@@ -293,6 +294,28 @@ memory = true
 | `memory` | `true` | Send the matching memory records (at most 5) with a request |
 
 See [ai.md](ai.md).
+
+## [plugins.<name>]
+
+```toml
+[plugins.github]
+command = ["github-mcp-server", "stdio"]
+sha256 = "<hex sha256 of the program>"
+capabilities = ["read", "send"]
+secrets = { GITHUB_TOKEN = "github" }
+tools = []
+```
+
+| Key | Default | What |
+| --- | --- | --- |
+| `command` | required | The program and its arguments |
+| `sha256` | required | The program file's sha256; a changed file is not started |
+| `version` | `""` | For your notes |
+| `capabilities` | required | What its tools may do (at least one) |
+| `secrets` | `{}` | Environment variable -> secret name |
+| `tools` | `[]` | The tools to offer; empty for all |
+
+See [plugins.md](plugins.md).
 
 ## Schedules, triggers, proactive, autopilot
 

@@ -16,6 +16,7 @@ The user and developer guide for assist 0.8.0. The project overview is in the
 | [Android app](android.md) | Build, install and use the phone app |
 | [Devices](devices.md) | Pair the phone, run phone commands from the computer, wake the phone by push |
 | [AI](ai.md) | Add an optional AI model for chat and proposals |
+| [Plugins](plugins.md) | Add MCP servers whose tools become commands |
 | [Telegram](telegram.md) | Talk to assist from Telegram, and send and read as yourself |
 
 ## Setting it up your way

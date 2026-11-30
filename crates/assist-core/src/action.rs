@@ -174,6 +174,12 @@ pub trait Action: Send + Sync {
     /// or the future is dropped (processes are killed on drop).
     fn run(&self, ctx: JobCtx, input: Input, out: Output) -> BoxFuture<Result<(), ActionError>>;
 
+    /// What it does and what its argument looks like, for a command with no phrases (a
+    /// plugin's tool), so an AI model can propose it.
+    fn about(&self) -> Option<String> {
+        None
+    }
+
     /// What the plan would change, one line each, before anyone confirms it (the files a
     /// bulk rename touches). The dialog shows it and freezes it into the plan's `preview`
     /// slot; `run` must refuse when its changes no longer match. Blocking and bounded.

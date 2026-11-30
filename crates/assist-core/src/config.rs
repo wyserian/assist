@@ -15,6 +15,7 @@ use crate::condition::Condition;
 use crate::dialog::SHELL;
 use crate::normalize::normalize;
 use crate::phrases::PhraseSet;
+use crate::policy::Capability;
 use crate::policy::PolicyOverrides;
 use crate::replies::Line;
 use crate::trigger::{Missed, Schedule};
@@ -92,7 +93,35 @@ pub struct Config {
     /// The optional AI model.
     #[serde(default)]
     pub ai: AiConfig,
+    /// MCP servers whose tools become commands.
+    #[serde(default)]
+    pub plugins: BTreeMap<String, PluginConfig>,
 }
+
+/// `[plugins.<name>]`: an MCP server run over stdio (PLAN.md section 3.1). Its program is
+/// pinned by sha256 and its tools get only the capabilities granted here.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PluginConfig {
+    /// The program and its arguments.
+    pub command: Vec<String>,
+    /// Hex sha256 of the program file; it does not start if the file differs.
+    pub sha256: String,
+    /// The version you pinned, for your notes.
+    #[serde(default)]
+    pub version: String,
+    /// What its tools may do; the policy decides from these, so at least one is needed.
+    pub capabilities: Vec<Capability>,
+    /// Environment variable -> secret name, passed to the program.
+    #[serde(default)]
+    pub secrets: BTreeMap<String, String>,
+    /// The tools offered; empty for all.
+    #[serde(default)]
+    pub tools: Vec<String>,
+}
+
+/// Longest plugin name.
+pub const MAX_PLUGIN_NAME: usize = 32;
 
 /// `[ai]`: an optional AI model behind any OpenAI-compatible chat API (PLAN.md section
 /// 3.17). Off by default. It only proposes; the dialog asks before anything runs.
@@ -672,6 +701,30 @@ impl Config {
                 "{section} {run}: no saved pipe with that name in [pipes]"
             ))),
         };
+        for (name, plugin) in &self.plugins {
+            let invalid = |why: &str| Err(ConfigError::Invalid(format!("[plugins.{name}] {why}")));
+            let named = !name.is_empty()
+                && name.len() <= MAX_PLUGIN_NAME
+                && name
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit());
+            if !named {
+                return invalid("name: use a-z and 0-9");
+            }
+            if plugin
+                .command
+                .first()
+                .is_none_or(|program| program.trim().is_empty())
+            {
+                return invalid("command: give the program and its arguments");
+            }
+            if plugin.sha256.len() != 64 || !plugin.sha256.bytes().all(|b| b.is_ascii_hexdigit()) {
+                return invalid("sha256: the program's hex sha256 (64 characters)");
+            }
+            if plugin.capabilities.is_empty() {
+                return invalid("capabilities: grant what its tools may do, e.g. [\"read\"]");
+            }
+        }
         for (name, hook) in &self.webhooks {
             let valid = !name.is_empty()
                 && name.len() <= MAX_HOOK_NAME

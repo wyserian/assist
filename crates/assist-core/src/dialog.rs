@@ -69,6 +69,8 @@ pub struct CommandInfo {
     pub owner_defined: bool,
     /// How it fits in a pipe.
     pub pipe: PipeShape,
+    /// What a phrase-less command (a plugin's tool) does, for the AI menu.
+    pub about: Option<String>,
 }
 
 /// What this device brings to an [`Engine`].
@@ -302,15 +304,28 @@ impl Engine {
     /// untrusted source. Each comes with its slots and an example phrase for the prompt.
     pub fn ai_menu(&self) -> Vec<AiCommand> {
         let untrusted = ai_principal();
-        self.phrases
+        let phrased = self
+            .phrases
             .commands()
             .filter(|(name, _)| self.ai_allowed(&untrusted, name))
             .map(|(name, spec)| AiCommand {
                 name: name.to_owned(),
                 slots: spec.slots.clone(),
                 example: spec.phrases.first().cloned().unwrap_or_default(),
-            })
-            .collect()
+            });
+        // Plugin tools: no phrases, one text argument described by the tool.
+        let tools = self
+            .commands
+            .iter()
+            .filter(|(name, _)| self.phrases.spec(name).is_none())
+            .filter_map(|(name, info)| Some((name, info.about.as_ref()?, info.pipe.arg?)))
+            .filter(|(name, _, _)| self.ai_allowed(&untrusted, name))
+            .map(|(name, about, arg)| AiCommand {
+                name: name.clone(),
+                slots: BTreeMap::from([(arg.to_owned(), "text".to_owned())]),
+                example: about.clone(),
+            });
+        phrased.chain(tools).collect()
     }
 
     fn ai_allowed(&self, untrusted: &Principal, command: &str) -> bool {
@@ -341,7 +356,14 @@ impl Engine {
         if !memory && !self.ai_allowed(&ai_principal(), command) {
             return Err(format!("the AI proposed {command:?}, which it may not use"));
         }
-        let declared = self.matcher.slots(command).cloned().unwrap_or_default();
+        let declared = self.matcher.slots(command).cloned().unwrap_or_else(|| {
+            // A plugin's tool takes its one argument as text.
+            self.commands
+                .get(command)
+                .and_then(|info| info.pipe.arg)
+                .map(|arg| BTreeMap::from([(arg.to_owned(), SlotType::Text)]))
+                .unwrap_or_default()
+        });
         let mut resolved = BTreeMap::new();
         for (slot, value) in slots {
             let value = value.trim();
@@ -1444,6 +1466,7 @@ alert = { run = "run build | save errors.txt" }
         let info = |caps: &[Capability], owner_defined| CommandInfo {
             capabilities: caps.to_vec(),
             owner_defined,
+            about: None,
             pipe: PipeShape::SOURCE,
         };
         let shaped = |caps: &[Capability], pipe| CommandInfo {
@@ -1500,6 +1523,7 @@ alert = { run = "run build | save errors.txt" }
             CommandInfo {
                 capabilities: vec![C::Record],
                 owner_defined: false,
+                about: None,
                 pipe: PipeShape::NONE,
             },
         );
@@ -1799,6 +1823,7 @@ run = \"report\"",
                 untrusted,
                 ..transform
             },
+            about: None,
         };
         commands.insert("fetch".to_owned(), info(vec![C::Read], true));
         commands.insert("mail".to_owned(), info(vec![C::Send], false));
@@ -1907,6 +1932,7 @@ later = { run = "run build", unattended = true, if = "node.charging" }
             CommandInfo {
                 capabilities: vec![C::RenameBulk],
                 owner_defined: false,
+                about: None,
                 pipe: PipeShape {
                     arg: Some("spec"),
                     ..PipeShape::SOURCE

@@ -125,6 +125,16 @@ speaker_threshold = 0.35
 # enabled = true
 # allowed_user_ids = [123456789]
 
+# MCP plugins: each tool of the server becomes a command <name>_<tool>. The program is pinned
+# by sha256 (checked before every start) and its tools get only the capabilities listed.
+# Example, off until you add it:
+#
+# [plugins.github]
+# command = ["github-mcp-server", "stdio"]
+# sha256 = "<hex sha256 of the program file>"
+# capabilities = ["read", "send"]
+# secrets = { GITHUB_TOKEN = "github" }
+
 # An optional AI model for sentences no phrase matches: it chats, or proposes a command or a
 # memory, which is read back and runs only on your yes. Any OpenAI-compatible API: Ollama
 # here, or a cloud service with key = "<secret name>" (assist secret set <name>). Off by
