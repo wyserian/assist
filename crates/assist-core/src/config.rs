@@ -99,7 +99,50 @@ pub struct Config {
     /// Where network tools may point.
     #[serde(default)]
     pub net: NetConfig,
+    /// The MQTT broker, for Home Assistant and facts.
+    #[serde(default)]
+    pub mqtt: MqttConfig,
 }
+
+/// `[mqtt]`: the owner's MQTT broker (PLAN.md Phase 9). Off by default.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct MqttConfig {
+    /// Connect to the broker.
+    pub enabled: bool,
+    /// The broker's host name or address.
+    pub host: String,
+    /// The broker's port.
+    pub port: u16,
+    /// The user name, if the broker needs one.
+    pub user: String,
+    /// The secret that holds the password.
+    pub password: String,
+    /// This assistant's name on the broker; empty for the computer's name.
+    pub node: String,
+    /// Home Assistant's discovery prefix.
+    pub discovery_prefix: String,
+    /// Topics (`+` and `#` allowed) whose messages become facts `mqtt.<topic>`.
+    pub facts: Vec<String>,
+}
+
+impl Default for MqttConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            host: String::new(),
+            port: 1883,
+            user: String::new(),
+            password: String::new(),
+            node: String::new(),
+            discovery_prefix: "homeassistant".to_owned(),
+            facts: Vec::new(),
+        }
+    }
+}
+
+/// Most fact topics an `[mqtt]` section may list.
+pub const MAX_MQTT_FACTS: usize = 64;
 
 /// `[net]`: the network tools (PLAN.md section 9). They run only against `scan_scope`,
 /// always after asking.
@@ -716,6 +759,21 @@ impl Config {
                 "{section} {run}: no saved pipe with that name in [pipes]"
             ))),
         };
+        let mqtt = &self.mqtt;
+        let invalid = |why: &str| Err(ConfigError::Invalid(format!("[mqtt] {why}")));
+        if mqtt.enabled && mqtt.host.trim().is_empty() {
+            return invalid("host: give the broker's host name or address");
+        }
+        if !mqtt
+            .node
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'_')
+        {
+            return invalid("node: use a-z, 0-9, - and _");
+        }
+        if mqtt.facts.len() > MAX_MQTT_FACTS || mqtt.facts.iter().any(|t| t.trim().is_empty()) {
+            return invalid("facts: at most 64 topics, none empty");
+        }
         for (name, plugin) in &self.plugins {
             let invalid = |why: &str| Err(ConfigError::Invalid(format!("[plugins.{name}] {why}")));
             let named = !name.is_empty()

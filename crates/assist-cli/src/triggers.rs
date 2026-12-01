@@ -211,7 +211,7 @@ impl Runner {
     }
 
     /// Starts saved pipe `run` if the unattended rules allow it, and says what happened.
-    fn fire_pipe(&self, run: &str, source: &str) {
+    pub fn fire_pipe(&self, run: &str, source: &str) {
         let engine = self.engine.get();
         let principal = Principal::local(source);
         match engine.unattended(run, &principal) {

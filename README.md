@@ -57,6 +57,8 @@ Version 0.10.0. Pre-release: the desktop, the phone app, the link between them, 
   unless you allow it), and let it send and read messages as you from your own account.
 - **Dev and security tools.** "Build the project", "run the tests"; read web pages; nmap,
   ffuf and nuclei only within the networks you list, always asking first.
+- **Home Assistant.** Over MQTT: saved pipes become buttons, battery and devices become
+  sensors, and topics you pick become facts for rules.
 - **Plugins.** MCP servers' tools become commands; each program is pinned by sha256 and its
   tools get only the capabilities you grant.
 - **Optional AI.** A local (Ollama) or cloud model answers what no phrase matches and may
@@ -143,6 +145,7 @@ The full list is in [docs/commands.md](docs/commands.md).
 | [Dashboard](docs/dashboard.md) | The web control panel, tab by tab |
 | [Android app](docs/android.md) | Building, installing, permissions and using the phone app |
 | [Devices](docs/devices.md) | Pairing the phone, running phone commands from the computer, push wake-ups |
+| [Home Assistant](docs/home-assistant.md) | MQTT: buttons and sensors in Home Assistant, topics as facts |
 | [Plugins](docs/plugins.md) | MCP servers whose tools become commands, pinned and granted |
 | [AI](docs/ai.md) | The optional AI model: chat, proposals, memory suggestions |
 | [Telegram](docs/telegram.md) | The Telegram bot, and your own Telegram account |

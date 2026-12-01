@@ -142,7 +142,7 @@ impl Devices {
     }
 
     /// The paired devices for the Nodes tab, by name.
-    pub(crate) fn list(&self) -> Vec<NodeEntry> {
+    pub fn list(&self) -> Vec<NodeEntry> {
         let mut nodes: Vec<NodeEntry> = self
             .lock()
             .iter()

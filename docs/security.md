@@ -113,6 +113,14 @@ or deletion breaks the chain. Secrets are redacted. View it in the dashboard's A
   all have limits.
 - GPL programs (speech-dispatcher, ffmpeg builds) run as separate processes, never linked.
 
+## MQTT
+
+- A Home Assistant button can only start a saved pipe marked `unattended` that runs without
+  a confirmation, like a schedule; message text is never read as a command.
+- Facts from topics are only values for conditions.
+- Anyone who can publish on the broker can press the buttons: use a broker user for assist
+  and broker access rules. The connection is plain MQTT, for a broker on the home network.
+
 ## Network tools
 
 `portscan`, `fuzz` and `vulnscan` run only against `[net] scan_scope`, checked before the

@@ -60,19 +60,18 @@ pub async fn run(paths: Paths) -> Result<()> {
         config_file: Some(paths.config_file().clone()),
         nodes,
     };
-    triggers::start(
-        &assistant.config,
-        triggers::Runner {
-            engine: assistant.engine.clone(),
-            scheduler: assistant.scheduler.clone(),
-            facts: assistant.facts.clone(),
-            cwd: std::env::current_dir()?,
-            config: assistant.config.clone(),
-            data: paths.data().clone(),
-            notices: notices.clone(),
-            ai,
-        },
-    );
+    let runner = triggers::Runner {
+        engine: assistant.engine.clone(),
+        scheduler: assistant.scheduler.clone(),
+        facts: assistant.facts.clone(),
+        cwd: std::env::current_dir()?,
+        config: assistant.config.clone(),
+        data: paths.data().clone(),
+        notices: notices.clone(),
+        ai,
+    };
+    start_mqtt(&assistant, runner.clone()).await;
+    triggers::start(&assistant.config, runner);
     proactive::start(
         &assistant.config,
         assistant.scheduler.clone(),
@@ -114,6 +113,71 @@ pub async fn run(paths: Paths) -> Result<()> {
     }
     assistant.shutdown().await;
     result.context("server failed")
+}
+
+/// The MQTT link from `[mqtt]`, when enabled: Home Assistant buttons start saved pipes
+/// marked `unattended` through `runner`, as triggers do.
+async fn start_mqtt(assistant: &Assistant, runner: triggers::Runner) {
+    let config = assistant.config.mqtt.clone();
+    if !config.enabled {
+        return;
+    }
+    let password = match (config.password.trim(), assistant.secrets.clone()) {
+        ("", _) | (_, None) => None,
+        (name, Some(secrets)) => {
+            let name = name.to_owned();
+            tokio::task::spawn_blocking(move || secrets.get(&name))
+                .await
+                .ok()
+                .and_then(Result::ok)
+                .flatten()
+        }
+    };
+    let node = if config.node.is_empty() {
+        let name: String = assist_net::host_name()
+            .to_lowercase()
+            .chars()
+            .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+            .collect();
+        if name.is_empty() {
+            "assist".to_owned()
+        } else {
+            name
+        }
+    } else {
+        config.node.clone()
+    };
+    let pipes = assistant
+        .config
+        .pipes
+        .iter()
+        .filter(|(_, pipe)| pipe.unattended)
+        .map(|(name, _)| name.clone())
+        .collect();
+    let devices = Arc::clone(&assistant.devices);
+    let hub = assist_mqtt::Hub {
+        facts: assistant.facts.clone(),
+        pipes,
+        run_pipe: Arc::new(move |pipe: &str| runner.fire_pipe(pipe, "mqtt")),
+        devices: Arc::new(move || {
+            devices
+                .list()
+                .into_iter()
+                .map(|node| assist_mqtt::Device {
+                    id: node.id,
+                    name: node.name,
+                    online: node.connected,
+                })
+                .collect()
+        }),
+    };
+    tokio::spawn(assist_mqtt::run(
+        config,
+        node,
+        password,
+        hub,
+        assistant.stop.child_token(),
+    ));
 }
 
 /// The AI model from `[ai]`, with its API key from the secret it names; `None` when off or

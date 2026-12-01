@@ -125,6 +125,17 @@ speaker_threshold = 0.35
 # enabled = true
 # allowed_user_ids = [123456789]
 
+# MQTT and Home Assistant: saved pipes marked unattended become buttons, this computer's
+# battery and the paired devices become sensors, topics in facts become facts mqtt.<topic>.
+# The password is a secret (assist secret set mqtt). Off by default:
+#
+# [mqtt]
+# enabled = true
+# host = "192.168.1.10"
+# user = "assist"
+# password = "mqtt"
+# facts = ["home/+/temperature"]
+
 # Network tools (portscan, fuzz, vulnscan run nmap, ffuf, nuclei) only against networks and
 # hosts listed here, always after asking. Empty refuses every scan. Example:
 #

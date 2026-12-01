@@ -39,6 +39,7 @@ Durations are a number with `s`, `m`, `h` or `d`: `30s`, `10m`, `2h`, `1d`.
 | [`[ai]`](#ai) | The optional AI model |
 | [`[plugins.<name>]`](#pluginsname) | MCP servers whose tools become commands |
 | [`[net]`](#net) | Where the network tools may point |
+| [`[mqtt]`](#mqtt) | MQTT broker: Home Assistant and facts |
 | [`[[schedules]]`](#schedules-triggers-proactive-autopilot) | Timed saved pipes |
 | [`[[triggers]]`](#schedules-triggers-proactive-autopilot) | Saved pipes on facts or folder changes |
 | [`[proactive]`](#schedules-triggers-proactive-autopilot) | Messages it sends unasked |
@@ -332,6 +333,33 @@ wordlist = "C:/tools/wordlists/common.txt"
 | `wordlist` | `""` | The word list file `fuzz` tries |
 
 See [commands.md](commands.md#network-tools-your-own-networks-only).
+
+## [mqtt]
+
+```toml
+[mqtt]
+enabled = true
+host = "192.168.1.10"
+port = 1883
+user = "assist"
+password = "mqtt"
+node = ""
+discovery_prefix = "homeassistant"
+facts = ["home/+/temperature"]
+```
+
+| Key | Default | What |
+| --- | --- | --- |
+| `enabled` | `false` | Connect to the broker |
+| `host` | `""` | The broker's host name or address (needed when enabled) |
+| `port` | `1883` | The broker's port (plain MQTT) |
+| `user` | `""` | The broker user, if it needs one |
+| `password` | `""` | The secret that holds the password |
+| `node` | `""` | This assistant's name on the broker; empty for the computer's name |
+| `discovery_prefix` | `homeassistant` | Home Assistant's discovery prefix |
+| `facts` | `[]` | Topics (`+`, `#` allowed) whose messages become facts `mqtt.<topic>` |
+
+See [home-assistant.md](home-assistant.md).
 
 ## Schedules, triggers, proactive, autopilot
 
