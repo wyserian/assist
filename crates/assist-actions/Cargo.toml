@@ -9,7 +9,7 @@ repository.workspace = true
 publish.workspace = true
 
 [features]
-default = ["shell", "scripts", "apps", "search", "transforms", "facts", "rename", "screen", "record", "processes", "mute", "memory", "autopilot", "notifications", "project", "web"]
+default = ["shell", "scripts", "apps", "search", "transforms", "facts", "rename", "screen", "record", "processes", "mute", "memory", "autopilot", "notifications", "project", "web", "scan"]
 shell = ["dep:process-wrap", "dep:tokio"]
 scripts = ["shell", "dep:toml"]
 apps = ["dep:open", "dep:tokio", "dep:toml", "dep:serde", "dep:serde_json"]
@@ -30,6 +30,8 @@ notifications = []
 project = ["shell", "dep:serde_json"]
 # read_page and page_links: web pages as text (reqwest, scraper).
 web = ["dep:reqwest", "dep:rustls", "dep:scraper", "dep:tokio"]
+# portscan, fuzz and vulnscan (nmap, ffuf, nuclei as programs) within [net] scan_scope.
+scan = ["shell", "dep:serde_json"]
 autopilot = ["dep:tokio"]
 # Off by default: the phone reads text with ocrs; the Windows desktop uses its own OCR.
 ocr = ["dep:ocrs", "dep:rten", "dep:image"]

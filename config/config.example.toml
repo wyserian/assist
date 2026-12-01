@@ -125,6 +125,13 @@ speaker_threshold = 0.35
 # enabled = true
 # allowed_user_ids = [123456789]
 
+# Network tools (portscan, fuzz, vulnscan run nmap, ffuf, nuclei) only against networks and
+# hosts listed here, always after asking. Empty refuses every scan. Example:
+#
+# [net]
+# scan_scope = ["192.168.1.0/24"]
+# wordlist = "C:/tools/wordlists/common.txt"
+
 # MCP plugins: each tool of the server becomes a command <name>_<tool>. The program is pinned
 # by sha256 (checked before every start) and its tools get only the capabilities listed.
 # Example, off until you add it:

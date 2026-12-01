@@ -55,6 +55,8 @@ Version 0.9.0. Pre-release: the desktop, the phone app, the link between them, m
   computer and the phone makes the call. A phone that is away is woken by push.
 - **Telegram.** Talk to assist from anywhere through your own Telegram bot (shell stays off
   unless you allow it), and let it send and read messages as you from your own account.
+- **Dev and security tools.** "Build the project", "run the tests"; read web pages; nmap,
+  ffuf and nuclei only within the networks you list, always asking first.
 - **Plugins.** MCP servers' tools become commands; each program is pinned by sha256 and its
   tools get only the capabilities you grant.
 - **Optional AI.** A local (Ollama) or cloud model answers what no phrase matches and may

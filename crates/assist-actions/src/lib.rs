@@ -30,6 +30,8 @@ pub mod record;
 pub mod record_spec;
 #[cfg(feature = "rename")]
 pub mod rename;
+#[cfg(feature = "scan")]
+pub mod scan;
 #[cfg(all(feature = "screen", windows))]
 pub mod screen;
 #[cfg(feature = "scripts")]
@@ -73,6 +75,8 @@ pub fn builtin() -> Vec<Arc<dyn Action>> {
     actions.extend(transcribe::all());
     #[cfg(feature = "web")]
     actions.extend(web::all());
+    #[cfg(feature = "scan")]
+    actions.extend(scan::all());
     #[cfg(feature = "mute")]
     actions.extend(mute::all());
     #[cfg(feature = "memory")]

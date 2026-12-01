@@ -96,6 +96,21 @@ pub struct Config {
     /// MCP servers whose tools become commands.
     #[serde(default)]
     pub plugins: BTreeMap<String, PluginConfig>,
+    /// Where network tools may point.
+    #[serde(default)]
+    pub net: NetConfig,
+}
+
+/// `[net]`: the network tools (PLAN.md section 9). They run only against `scan_scope`,
+/// always after asking.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct NetConfig {
+    /// Networks and hosts you own or may test: `192.168.1.0/24`, `10.0.0.5`, `test.lan`.
+    /// Empty refuses every scan.
+    pub scan_scope: Vec<String>,
+    /// The word list `fuzz` tries.
+    pub wordlist: String,
 }
 
 /// `[plugins.<name>]`: an MCP server run over stdio (PLAN.md section 3.1). Its program is

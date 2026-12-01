@@ -38,6 +38,7 @@ Durations are a number with `s`, `m`, `h` or `d`: `30s`, `10m`, `2h`, `1d`.
 | [`[notifications]`](#notifications) | Which phone apps' notifications assist sees |
 | [`[ai]`](#ai) | The optional AI model |
 | [`[plugins.<name>]`](#pluginsname) | MCP servers whose tools become commands |
+| [`[net]`](#net) | Where the network tools may point |
 | [`[[schedules]]`](#schedules-triggers-proactive-autopilot) | Timed saved pipes |
 | [`[[triggers]]`](#schedules-triggers-proactive-autopilot) | Saved pipes on facts or folder changes |
 | [`[proactive]`](#schedules-triggers-proactive-autopilot) | Messages it sends unasked |
@@ -316,6 +317,21 @@ tools = []
 | `tools` | `[]` | The tools to offer; empty for all |
 
 See [plugins.md](plugins.md).
+
+## [net]
+
+```toml
+[net]
+scan_scope = ["192.168.1.0/24", "test.lan"]
+wordlist = "C:/tools/wordlists/common.txt"
+```
+
+| Key | Default | What |
+| --- | --- | --- |
+| `scan_scope` | `[]` | Networks (`a.b.c.d/n`, IPv6 too), addresses and host names you own or may test; empty refuses every scan |
+| `wordlist` | `""` | The word list file `fuzz` tries |
+
+See [commands.md](commands.md#network-tools-your-own-networks-only).
 
 ## Schedules, triggers, proactive, autopilot
 

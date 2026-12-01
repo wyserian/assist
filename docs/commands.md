@@ -157,6 +157,25 @@ local services; your own network is fine. What a page says is data, never a comm
 Addresses lose their dots and slashes in spoken sentences, so these are typed. With the AI
 model on, "what does example.com say" can become a `read_page` proposal (see [ai.md](ai.md)).
 
+## Network tools (your own networks only)
+
+| Command | Form | Example | Runs |
+| --- | --- | --- | --- |
+| `portscan` | `portscan <address, network or host>` | `portscan 192.168.1.0/24` | `nmap -sV -T4 --top-ports 100` |
+| `fuzz` | `fuzz <url with FUZZ>` | `fuzz http://test.lan/FUZZ` | `ffuf` with `[net] wordlist` |
+| `vulnscan` | `vulnscan <url>` | `vulnscan http://test.lan` | `nuclei` |
+
+- Every target must be inside `[net] scan_scope`: an address or network inside a listed
+  network, or a host name listed exactly. Anything else is refused before the tool starts.
+  With an empty scope every scan is refused.
+- They always ask first when typed on this computer, and are refused by voice, from a paired
+  phone, from Telegram, from the AI model and in autopilot.
+- The tools are separate programs you install yourself (nmap, ffuf, nuclei); results come
+  back as short lines (`192.168.1.20 22/tcp ssh OpenSSH 9.6`, `301 http://test.lan/admin
+  (169 bytes)`, `medium: Git config exposed at ...`), treated as untrusted.
+
+Use them only on networks and hosts you own or have written permission to test.
+
 ## Files
 
 | Command | Form | Example | Asks first |
@@ -249,6 +268,7 @@ These work as stages after `|` (see [automation.md](automation.md#pipes)):
 | rename, undo | yes | yes | | |
 | build_project, test_project, lint_project | yes | yes | | |
 | read_page, page_links | yes | yes | | |
+| portscan, fuzz, vulnscan | if installed | if installed | | |
 | pipe stages (transforms) | yes | yes | yes | |
 | remember, recall, forget | yes | yes | yes | |
 | mute, unmute, autopilot | yes | yes | mute, unmute | |

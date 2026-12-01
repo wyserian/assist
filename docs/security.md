@@ -113,6 +113,13 @@ or deletion breaks the chain. Secrets are redacted. View it in the dashboard's A
   all have limits.
 - GPL programs (speech-dispatcher, ffmpeg builds) run as separate processes, never linked.
 
+## Network tools
+
+`portscan`, `fuzz` and `vulnscan` run only against `[net] scan_scope`, checked before the
+tool starts, and have the `net.scan` capability: they always ask on this computer and are
+refused from everywhere else, including the AI model and autopilot. Targets are passed after
+the tools' options, so a target cannot become an option.
+
 ## Plugins (MCP)
 
 - A plugin's program is pinned by sha256 and checked before every start.
