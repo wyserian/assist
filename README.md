@@ -14,7 +14,7 @@ Sending.
 > run build | filter error | save build-errors.txt
 ```
 
-Version 0.10.0. Pre-release: the desktop, the phone app, the link between them, messaging, plugins, optional AI and dev tools work; see
+Version 0.11.0. Pre-release: the desktop, the phone app, the link between them, messaging, plugins, optional AI, dev tools and Home Assistant work; see
 [Status](#status) for what comes next.
 
 ## Contents
@@ -199,7 +199,7 @@ More in [docs/security.md](docs/security.md).
 | 6 | Messaging as you | Done (v0.8.0): WhatsApp, phone notifications (read, mirrored, in rules), Telegram from your own account |
 | 7 | Plugins and optional AI | Done (v0.9.0): AI fallback with conversation, rephrasing and memory suggestions, planned autopilot goals, MCP plugins. MCP server and echo cancellation deferred |
 | 8 | Dev and security tooling | Done (v0.10.0): build/test/lint helpers, reading web pages, nmap/ffuf/nuclei within your scan scope |
-| 9 | Hardware (with MQTT and Home Assistant) | Planned |
+| 9 | Hardware | In progress: MQTT with Home Assistant done (v0.11.0); Raspberry Pi and GPIO, Arduino, ESP32 and room microphones wait for boards |
 
 ## Building from source
 
