@@ -1,0 +1,23 @@
+# Your projects: build, test and lint the project in the current folder with its own
+# commands (justfile, Cargo, npm, Go, Make, Python).
+
+[build_project]
+confirm = "Build the project here?"
+phrases = [
+    "(build|compile) (the|this)? (project|code|app)",
+    "compile",
+]
+
+[test_project]
+confirm = "Run the tests here?"
+phrases = [
+    "(run|start) (the)? tests",
+    "test (the|this)? (project|code|app)",
+]
+
+[lint_project]
+confirm = "Lint the project here?"
+phrases = [
+    "lint (the|this)? (project|code|app)?",
+    "run (the)? (linter|lint)",
+]

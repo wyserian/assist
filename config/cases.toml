@@ -131,6 +131,18 @@ text = "any new telegram messages"
 command = "read_telegram"
 
 [[case]]
+text = "build the project"
+command = "build_project"
+
+[[case]]
+text = "run the tests"
+command = "test_project"
+
+[[case]]
+text = "lint the code"
+command = "lint_project"
+
+[[case]]
 text = "call dad"
 command = "call"
 slots = { contact = "dad" }

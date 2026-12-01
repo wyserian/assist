@@ -68,6 +68,30 @@ Scripts and saved pipes are defined in `[scripts]` and `[pipes]` (see
 [config.md](config.md)). `$ a | b` stays a pipe of the system shell. Pipes of assist
 commands are in [automation.md](automation.md#pipes).
 
+## Projects
+
+| Command | Phrases | Examples | Asks first |
+| --- | --- | --- | --- |
+| `build_project` | `(build\|compile) (the\|this)? (project\|code\|app)`, `compile` | `build the project` | yes; refused by voice |
+| `test_project` | `(run\|start) (the)? tests`, `test (the\|this)? (project\|code\|app)` | `run the tests` | yes; refused by voice |
+| `lint_project` | `lint (the\|this)? (project\|code\|app)?`, `run (the)? (linter\|lint)` | `lint the code` | yes; refused by voice |
+
+They look at the job's folder (the CLI's current folder, or `$ cd` in the shell) and run the
+project's own command, first match wins:
+
+| Project | Build | Test | Lint |
+| --- | --- | --- | --- |
+| `justfile` with a `build`, `test`, `lint` or `check` recipe | `just build` | `just test` | `just lint` / `just check` |
+| `Cargo.toml` | `cargo build` | `cargo test` | `cargo clippy` |
+| `package.json` with the script | `npm run build` | `npm test` | `npm run lint` |
+| `go.mod` | `go build ./...` | `go test ./...` | `go vet ./...` |
+| `Makefile` with the target | `make build` | `make test` | `make lint` / `make check` |
+| `pyproject.toml` or `setup.py` | | `python -m pytest` | `python -m ruff check .` |
+
+The job's first line says what runs and where. These commands run code from the project's
+files, so they count as shell: they ask first and are refused by voice. They run in the
+background lane.
+
 ## Calls, texts and WhatsApp
 
 | Command | Phrases | Examples | Asks first |
@@ -207,6 +231,7 @@ These work as stages after `|` (see [automation.md](automation.md#pipes)):
 | record | yes (ffmpeg) | yes (ffmpeg) | yes | |
 | transcribe | yes | yes | | |
 | rename, undo | yes | yes | | |
+| build_project, test_project, lint_project | yes | yes | | |
 | pipe stages (transforms) | yes | yes | yes | |
 | remember, recall, forget | yes | yes | yes | |
 | mute, unmute, autopilot | yes | yes | mute, unmute | |

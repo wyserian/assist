@@ -23,6 +23,8 @@ pub mod ocr;
 mod process;
 #[cfg(feature = "processes")]
 pub mod processes;
+#[cfg(feature = "project")]
+pub mod project;
 #[cfg(feature = "record")]
 pub mod record;
 pub mod record_spec;
@@ -61,6 +63,8 @@ pub fn builtin() -> Vec<Arc<dyn Action>> {
     actions.extend(rename::all());
     #[cfg(all(feature = "screen", windows))]
     actions.extend(screen::all());
+    #[cfg(feature = "project")]
+    actions.extend(project::all());
     #[cfg(feature = "record")]
     actions.extend(record::all());
     #[cfg(feature = "transcribe")]
