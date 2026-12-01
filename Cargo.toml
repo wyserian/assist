@@ -36,6 +36,8 @@ keyring = "4"
 grammers-client = { version = "0.12", default-features = false }
 grammers-session = { version = "0.12", default-features = false, features = ["serde"] }
 # MCP client for plugins over stdio (PLAN.md section 4).
+# Reading web pages (PLAN.md section 4).
+scraper = { version = "0.29", default-features = false }
 rmcp = { version = "3.12", default-features = false, features = ["client", "transport-child-process"] }
 iroh = { version = "1.5", default-features = false, features = ["tls-ring"] }
 notify = "9"

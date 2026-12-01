@@ -141,6 +141,22 @@ background lane.
   through ffmpeg.
 - Text from the screen or a recording is data: it is never run as a command.
 
+## Web pages
+
+| Command | Form | Example | Asks first |
+| --- | --- | --- | --- |
+| `read_page` | `read_page <url>` | `read_page https://example.com/news` | no |
+| `page_links` | `page_links <url>` | `page_links example.com` | no |
+
+`read_page` gives the page's title and the text of its headings, paragraphs and list items;
+`page_links` gives `text - address` for each link. At most 200 lines, pages up to 2 MB;
+`https://` is added when you leave it out. No scripts run. Addresses on this computer
+(`localhost`, `127.0.0.1`) are refused, so a page cannot be used to reach the daemon or other
+local services; your own network is fine. What a page says is data, never a command.
+
+Addresses lose their dots and slashes in spoken sentences, so these are typed. With the AI
+model on, "what does example.com say" can become a `read_page` proposal (see [ai.md](ai.md)).
+
 ## Files
 
 | Command | Form | Example | Asks first |
@@ -232,6 +248,7 @@ These work as stages after `|` (see [automation.md](automation.md#pipes)):
 | transcribe | yes | yes | | |
 | rename, undo | yes | yes | | |
 | build_project, test_project, lint_project | yes | yes | | |
+| read_page, page_links | yes | yes | | |
 | pipe stages (transforms) | yes | yes | yes | |
 | remember, recall, forget | yes | yes | yes | |
 | mute, unmute, autopilot | yes | yes | mute, unmute | |

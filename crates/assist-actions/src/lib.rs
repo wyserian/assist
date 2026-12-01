@@ -42,6 +42,8 @@ pub mod shell;
 pub mod transcribe;
 #[cfg(feature = "transforms")]
 pub mod transforms;
+#[cfg(feature = "web")]
+pub mod web;
 
 /// Every action compiled into this build.
 // Each push is feature-gated, so a `vec![]` literal does not work; with no features the
@@ -69,6 +71,8 @@ pub fn builtin() -> Vec<Arc<dyn Action>> {
     actions.extend(record::all());
     #[cfg(feature = "transcribe")]
     actions.extend(transcribe::all());
+    #[cfg(feature = "web")]
+    actions.extend(web::all());
     #[cfg(feature = "mute")]
     actions.extend(mute::all());
     #[cfg(feature = "memory")]
