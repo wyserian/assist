@@ -213,6 +213,7 @@ just lint       # fmt, clippy (warnings are errors), cargo deny
 just shell      # the interactive shell from source
 just run        # the daemon from source
 just android    # the Android APK (needs the NDK, see docs/android.md)
+just android-release  # the signed release APK (your key, see docs/android.md)
 ```
 
 See [docs/development.md](docs/development.md).

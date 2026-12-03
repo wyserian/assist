@@ -34,10 +34,25 @@ sherpa_android_sha256 := "2a30b222abae6d5cf544df4a1c27944279449c25dbb9c755097189
 sherpa_archives := justfile_directory() / "target" / "sherpa-archives"
 
 # Android debug APK: core for phones (arm64) and the emulator (x86_64), Kotlin bindings, Gradle
-android: _android-core
+android: _android-bindings
+    cd android && ./gradlew assembleDebug
+
+# Android release APK signed with your key (docs/android.md); apksigner asks for its password
+android-release keystore=(home_directory() / "assist-release.jks"): (_keystore keystore) _android-bindings
+    cd android && ./gradlew assembleRelease
+    {{ android_build_tools / "zipalign" }} -p -f 4 {{ apk_release / "app-release-unsigned.apk" }} {{ apk_release / "app-release-aligned.apk" }}
+    {{ android_build_tools / "apksigner" }} sign --ks "{{ keystore }}" --out {{ apk_release / "assist-release.apk" }} {{ apk_release / "app-release-aligned.apk" }}
+
+android_build_tools := env("ANDROID_HOME", "") / "build-tools" / "36.1.0"
+apk_release := "android/app/build/outputs/apk/release"
+
+_keystore path:
+    @echo "{{ if path_exists(path) == "true" { "keystore: " + path } else { error("no keystore at " + path + "; make one with keytool, see docs/android.md") } }}"
+
+# the core for each ABI, and its Kotlin bindings generated from the host build
+_android-bindings: _android-core
     cargo build -p assist-ffi
     cargo run -p assist-ffi --features bindgen --bin uniffi-bindgen -- generate --library target/debug/{{ffi_lib}} --language kotlin --out-dir android/app/src/main/java --no-format
-    cd android && ./gradlew assembleDebug
 
 _sherpa-android:
     just {{ if path_exists(sherpa_archives / sherpa_android) == "true" { "_sha256 " + quote(sherpa_archives / sherpa_android) + " " + sherpa_android_sha256 } else { "_fetch-sherpa-android" } }}

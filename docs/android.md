@@ -37,6 +37,28 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 just android
 ```
 
+### Release build
+
+A release APK is signed with your own key. Make the key once (keytool asks for a password),
+and keep a backup of the file and its password: updates must be signed with the same key.
+
+```powershell
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -keystore "$HOME\assist-release.jks" -alias assist -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Then build it (apksigner asks for the password); pass another keystore path as an argument:
+
+```sh
+just android-release
+```
+
+The APK is `android/app/build/outputs/apk/release/assist-release.apk`. It needs `ANDROID_HOME`
+with build-tools 36.1.0, besides the tools above.
+
+Android refuses to update an app signed with another key, so going from the debug build to
+the release build (or back) means `adb uninstall dev.assist.app` first, which deletes the
+app's data (pairing, models, notes); pair again afterwards.
+
 ## Install
 
 With USB debugging on and the phone connected:

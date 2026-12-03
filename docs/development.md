@@ -26,6 +26,7 @@ just lint        # cargo fmt --check, clippy with -D warnings, cargo deny check
 just shell       # cargo run -p assist-cli -- shell   (pass e.g. --config config/config.example.toml)
 just run         # cargo run -p assist-cli -- serve
 just android     # core for arm64 + x86_64, Kotlin bindings, Gradle debug APK
+just android-release  # the same, Gradle release APK signed with your keystore
 ```
 
 `just lint` and `just test` must pass before a change is done.
