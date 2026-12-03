@@ -113,11 +113,50 @@ async fn forward<R: AsyncRead + Unpin>(reader: Option<R>, out: &Output, make: fn
 /// Sends `line` without its line ending and clears it; false once nobody listens.
 async fn send(out: &Output, make: fn(String) -> Chunk, line: &mut Vec<u8>) -> bool {
     // Non-UTF-8 output (e.g. an OEM code page) is shown, not dropped.
-    let text = String::from_utf8_lossy(line)
-        .trim_end_matches(['\r', '\n'])
-        .to_owned();
+    let text = plain(String::from_utf8_lossy(line).trim_end_matches(['\r', '\n']));
     line.clear();
     out.send(make(text)).await.is_ok()
+}
+
+/// `text` without terminal escape sequences (colors, cursor moves, window titles): output is
+/// shown as plain text in the shell, the dashboard and the phone.
+fn plain(text: &str) -> String {
+    if !text.contains('\x1b') {
+        return text.to_owned();
+    }
+    let mut plain = String::with_capacity(text.len());
+    let mut chars = text.chars();
+    while let Some(c) = chars.next() {
+        if c != '\x1b' {
+            plain.push(c);
+            continue;
+        }
+        match chars.next() {
+            // CSI: parameters, then one final character in @..~.
+            Some('[') => {
+                for c in chars.by_ref() {
+                    if ('@'..='~').contains(&c) {
+                        break;
+                    }
+                }
+            }
+            // OSC: up to BEL or ESC \.
+            Some(']') => {
+                while let Some(c) = chars.next() {
+                    if c == '\x07' {
+                        break;
+                    }
+                    if c == '\x1b' {
+                        chars.next();
+                        break;
+                    }
+                }
+            }
+            // A two-character sequence.
+            _ => {}
+        }
+    }
+    plain
 }
 
 #[cfg(test)]
@@ -144,5 +183,15 @@ mod tests {
         let chunks = lines(&long).await;
         assert_eq!(chunks.len(), 2);
         assert_eq!(chunks[1], line("xxxxxxxxxx"));
+    }
+
+    #[tokio::test]
+    async fn drops_terminal_escape_sequences() {
+        let colored = b"\x1b[32;1mMode\x1b[0m \x1b[44;1m.cargo\x1b[0m\x1b]0;title\x07!\x1b=\n";
+        assert_eq!(
+            lines(colored).await,
+            [Chunk::Line("Mode .cargo!".to_owned())]
+        );
+        assert_eq!(plain("no escapes"), "no escapes");
     }
 }
