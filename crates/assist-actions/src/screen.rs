@@ -5,6 +5,7 @@
 //! shortcut: Windows only (xcap and the built-in Windows OCR); Linux needs xcap's PipeWire
 //! and XCB libraries for screenshots, then can read them with the `ocr` feature (ocrs).
 
+use crate::blocking;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -109,13 +110,4 @@ fn default_path(job: u64) -> Result<PathBuf, ActionError> {
         .and_then(|dirs| dirs.picture_dir().map(Path::to_path_buf))
         .ok_or_else(|| ActionError::new("no Pictures folder; give a file name"))?;
     Ok(dir.join(format!("assist-{job}.png")))
-}
-
-async fn blocking<T: Send + 'static>(
-    work: impl FnOnce() -> Result<T, String> + Send + 'static,
-) -> Result<T, ActionError> {
-    tokio::task::spawn_blocking(work)
-        .await
-        .map_err(|err| ActionError::new(err.to_string()))?
-        .map_err(ActionError::new)
 }

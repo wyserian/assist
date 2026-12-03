@@ -14,7 +14,7 @@ use assist_proto::rpc::Explanation;
 use crate::action::{DataKind, PipeShape, PREVIEW_SLOT};
 use crate::autopilot::NEVER_AUTONOMOUS;
 use crate::condition::Condition;
-use crate::config::{Config, ConfigError};
+use crate::config::{Config, ConfigError, GoalConfig};
 use crate::facts::Facts;
 use crate::matcher::{BuildError, Intent, Matcher, RuleMatcher, SlotType};
 use crate::normalize::{normalize, parse_number};
@@ -508,13 +508,7 @@ impl Engine {
     /// confirmation. Named scripts count as granted when the goal allows `run_script`,
     /// never raw shell. `Ok(None)` when the pipe's `if` does not hold.
     pub fn autopilot(&self, name: &str, principal: &Principal) -> Result<Option<Pipe>, String> {
-        let goal = self
-            .config
-            .autopilot
-            .goals
-            .iter()
-            .find(|g| g.name == name)
-            .ok_or_else(|| format!("no goal named {name}"))?;
+        let goal = self.goal(name)?;
         if self.unmet_condition(&goal.run).is_some() {
             return Ok(None);
         }
@@ -529,18 +523,23 @@ impl Engine {
 
     /// The commands goal `name` may plan with: the AI menu within its `allow`.
     pub fn goal_menu(&self, name: &str) -> Vec<AiCommand> {
-        let allow = self
-            .config
+        let Ok(goal) = self.goal(name) else {
+            return Vec::new();
+        };
+        self.ai_menu()
+            .into_iter()
+            .filter(|command| goal.allow.contains(&command.name))
+            .collect()
+    }
+
+    /// Autopilot goal `name` from the config.
+    fn goal(&self, name: &str) -> Result<&GoalConfig, String> {
+        self.config
             .autopilot
             .goals
             .iter()
             .find(|g| g.name == name)
-            .map(|g| g.allow.clone())
-            .unwrap_or_default();
-        self.ai_menu()
-            .into_iter()
-            .filter(|command| allow.contains(&command.name))
-            .collect()
+            .ok_or_else(|| format!("no goal named {name}"))
     }
 
     /// The AI model's plan for goal `name` as plans to run, or why it may not run: each step
@@ -552,13 +551,7 @@ impl Engine {
         principal: &Principal,
         steps: &[(String, BTreeMap<String, String>)],
     ) -> Result<Vec<Plan>, String> {
-        let goal = self
-            .config
-            .autopilot
-            .goals
-            .iter()
-            .find(|g| g.name == name)
-            .ok_or_else(|| format!("no goal named {name}"))?;
+        let goal = self.goal(name)?;
         steps
             .iter()
             .map(|(command, slots)| {

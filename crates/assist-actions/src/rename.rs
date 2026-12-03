@@ -7,6 +7,7 @@
 //!
 //! Each rename writes an undo record to `<data dir>/undo/<job>.json`.
 
+use crate::blocking;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -100,7 +101,7 @@ impl Action for Rename {
                 if let Some(data) = data {
                     save_undo(&data, job, &done)?;
                 }
-                Ok(done)
+                Ok::<_, String>(done)
             })
             .await?;
             send_lines(&out, &done).await;
@@ -132,23 +133,13 @@ impl Action for Undo {
                 check_preview(&plan, &changes)?;
                 let done = apply(&changes)?;
                 let _ = fs::remove_file(record);
-                Ok(done)
+                Ok::<_, String>(done)
             })
             .await?;
             send_lines(&out, &done).await;
             Ok(())
         })
     }
-}
-
-/// Runs file work off the async runtime.
-async fn blocking<T: Send + 'static>(
-    work: impl FnOnce() -> Result<T, String> + Send + 'static,
-) -> Result<T, ActionError> {
-    tokio::task::spawn_blocking(work)
-        .await
-        .map_err(|err| ActionError::new(err.to_string()))?
-        .map_err(ActionError::new)
 }
 
 async fn send_lines(out: &Output, changes: &[Change]) {

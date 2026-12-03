@@ -5,6 +5,7 @@
 //! - `what's Sam's number`: answered at once, no job.
 //! - `forget Sam's number` / `forget everything`: previews every record it deletes.
 
+use crate::blocking;
 use std::path::Path;
 use std::sync::Arc;
 
@@ -198,13 +199,4 @@ fn lines(records: &[Record]) -> Vec<String> {
         .iter()
         .map(|r| format!("#{} {}", r.id, r.sentence()))
         .collect()
-}
-
-async fn blocking<T: Send + 'static>(
-    work: impl FnOnce() -> Result<T, String> + Send + 'static,
-) -> Result<T, ActionError> {
-    tokio::task::spawn_blocking(work)
-        .await
-        .map_err(|err| ActionError::new(err.to_string()))?
-        .map_err(ActionError::new)
 }

@@ -136,17 +136,7 @@ async fn start_mqtt(assistant: &Assistant, runner: triggers::Runner) {
     if !config.enabled {
         return;
     }
-    let password = match (config.password.trim(), assistant.secrets.clone()) {
-        ("", _) | (_, None) => None,
-        (name, Some(secrets)) => {
-            let name = name.to_owned();
-            tokio::task::spawn_blocking(move || secrets.get(&name))
-                .await
-                .ok()
-                .and_then(Result::ok)
-                .flatten()
-        }
-    };
+    let password = secret(assistant, &config.password).await;
     let node = if config.node.is_empty() {
         let name: String = assist_net::host_name()
             .to_lowercase()
@@ -201,18 +191,7 @@ async fn start_ai(assistant: &Assistant) -> Option<assist_ai::Ai> {
     if !config.enabled {
         return None;
     }
-    let key = match (config.key.trim(), assistant.secrets.clone()) {
-        ("", _) => None,
-        (name, Some(secrets)) => {
-            let name = name.to_owned();
-            tokio::task::spawn_blocking(move || secrets.get(&name))
-                .await
-                .ok()
-                .and_then(Result::ok)
-                .flatten()
-        }
-        (_, None) => None,
-    };
+    let key = secret(assistant, &config.key).await;
     if !config.key.trim().is_empty() && key.is_none() {
         println!(
             "AI is off: set the API key with: assist secret set {}",
@@ -230,6 +209,21 @@ async fn start_ai(assistant: &Assistant) -> Option<assist_ai::Ai> {
             None
         }
     }
+}
+
+/// The value of the secret a config key names; `None` when the name is empty, the secret is
+/// unset or there is no keystore.
+async fn secret(assistant: &Assistant, name: &str) -> Option<String> {
+    let name = name.trim().to_owned();
+    let secrets = assistant.secrets.clone()?;
+    if name.is_empty() {
+        return None;
+    }
+    tokio::task::spawn_blocking(move || secrets.get(&name))
+        .await
+        .ok()
+        .and_then(Result::ok)
+        .flatten()
 }
 
 /// The network for paired devices (PLAN.md section 3.13); without it the daemon still serves

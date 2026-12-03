@@ -4,6 +4,7 @@
 //! `firefox = { windows = "firefox.exe", linux = "firefox" }`. [`installed`] finds the apps
 //! this device has, which join `[apps]` at start (config.toml entries win).
 
+use crate::blocking;
 use std::sync::Arc;
 
 use assist_core::action::{
@@ -58,15 +59,6 @@ fn resolve(ctx: &JobCtx) -> Result<(String, String), ActionError> {
         .and_then(program_for_this_os)
         .ok_or_else(|| ActionError::new(format!("no program for {name:?} on this OS")))?;
     Ok((name, program))
-}
-
-async fn blocking<T: Send + 'static>(
-    work: impl FnOnce() -> std::io::Result<T> + Send + 'static,
-) -> Result<T, ActionError> {
-    tokio::task::spawn_blocking(work)
-        .await
-        .map_err(|err| ActionError::new(err.to_string()))?
-        .map_err(|err| ActionError::new(err.to_string()))
 }
 
 impl Action for OpenApp {

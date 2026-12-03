@@ -86,6 +86,27 @@ pub fn builtin() -> Vec<Arc<dyn Action>> {
     actions
 }
 
+/// Runs blocking work (files, OS calls) off the async runtime; its error becomes the job's.
+#[cfg(any(
+    feature = "apps",
+    feature = "memory",
+    feature = "rename",
+    all(feature = "screen", windows)
+))]
+pub(crate) async fn blocking<T, E>(
+    work: impl FnOnce() -> Result<T, E> + Send + 'static,
+) -> Result<T, assist_core::action::ActionError>
+where
+    T: Send + 'static,
+    E: std::fmt::Display + Send + 'static,
+{
+    use assist_core::action::ActionError;
+    tokio::task::spawn_blocking(work)
+        .await
+        .map_err(|err| ActionError::new(err.to_string()))?
+        .map_err(|err| ActionError::new(err.to_string()))
+}
+
 /// `~/x` as a path in the home folder; other paths unchanged.
 pub fn expand_home(path: &str) -> std::path::PathBuf {
     let path = path.trim();
