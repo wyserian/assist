@@ -88,7 +88,7 @@ microphone, notifications, camera (only while scanning a pairing code) and scree
 | **Listen for the wake word** | Hands-free: listens for "hey Bee" in the background, with a notification while it does |
 | **Yes** / **No** | Appear when a request heard by the wake word needs a confirmation |
 | **Link to computer** | Pair with the computer (see below) |
-| **Send to <computer>** | When on, typed and push-to-talk requests go to the computer instead of this phone |
+| **Send to <computer>** | When on, every request (typed, push-to-talk or after the wake word) goes to the computer instead of this phone |
 
 Assist can also be the phone's digital assistant app: choose it in Android settings under
 Default apps, Digital assistant app. A long press on Home (or the assistant gesture) then

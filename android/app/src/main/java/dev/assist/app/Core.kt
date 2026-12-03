@@ -80,7 +80,7 @@ class Core(private val app: Application) {
     var computer by mutableStateOf<String?>(null)
         private set
 
-    /** Typed and push-to-talk requests go to the paired computer instead of this phone. */
+    /** Every request (typed, push-to-talk, wake word) goes to the paired computer instead of this phone. */
     var useComputer by mutableStateOf(false)
 
     /** The pairing dialog is open. */
@@ -371,8 +371,8 @@ class Core(private val app: Application) {
     private fun converse(text: String, via: Via, vouched: Boolean = false) {
         val core = assistant ?: return
         show(true, text)
-        if (useComputer && via != Via.WAKE) {
-            remote(core, text, spoken = via == Via.TALK)
+        if (useComputer) {
+            remote(core, text, via)
             return
         }
         scope.launch {
@@ -387,12 +387,13 @@ class Core(private val app: Application) {
     }
 
     /** Says [text] to the paired computer and shows its answer. */
-    private fun remote(core: Assistant, text: String, spoken: Boolean) {
+    private fun remote(core: Assistant, text: String, via: Via) {
         scope.launch {
             val answer = withContext(Dispatchers.IO) { runCatching { core.sayRemote(text) } }
             answer.onSuccess {
                 it.say.forEach { line -> show(false, line) }
-                if (spoken) speak(it.say)
+                if (via != Via.TYPED) speak(it.say)
+                if (via == Via.WAKE) confirming = it.waiting
             }
             answer.onFailure { err ->
                 if (err !is AssistException) throw err
