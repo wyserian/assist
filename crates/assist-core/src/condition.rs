@@ -1,5 +1,5 @@
 //! Conditions over facts, such as `node.battery < 20 and not node.charging`: the `if` of
-//! saved pipes, and later fact triggers and proactive rules (PLAN.md sections 3.11, 3.12).
+//! saved pipes, fact triggers and proactive rules (PLAN.md sections 3.11, 3.12).
 //!
 //! Grammar: `or` of `and` of `not`; a comparison `a == b`, `!=`, `<`, `<=`, `>`, `>=`, or a
 //! single value; values are fact names, numbers, `'text'` and `true` / `false`;

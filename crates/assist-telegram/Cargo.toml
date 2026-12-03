@@ -12,6 +12,7 @@ publish.workspace = true
 assist-core.workspace = true
 assist-proto.workspace = true
 grammers-client.workspace = true
+# Used through grammers_client::session; listed for its serde feature.
 grammers-session.workspace = true
 serde.workspace = true
 serde_json.workspace = true

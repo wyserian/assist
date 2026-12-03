@@ -4,7 +4,7 @@
 
 use std::time::Duration;
 
-use jiff::{civil::Weekday, SignedDuration, ZonedDateTime as Zoned};
+use jiff::{SignedDuration, ZonedDateTime as Zoned};
 
 use crate::condition::Condition;
 use crate::facts::Facts;
@@ -159,12 +159,6 @@ impl FactEdge {
     }
 }
 
-/// Weekday names as written in schedules, for messages.
-pub fn weekday_name(day: Weekday) -> &'static str {
-    let i = usize::try_from(day.to_monday_zero_offset()).unwrap_or(0);
-    DAYS.get(i).copied().unwrap_or("mon")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -187,7 +181,7 @@ mod tests {
         assert_eq!(next.datetime(), "2026-11-27T07:30".parse().unwrap());
         let next = s.next_after(&at("2026-11-27T08:00")).unwrap();
         assert_eq!(next.datetime(), "2026-11-30T07:30".parse().unwrap());
-        assert_eq!(weekday_name(next.date().weekday()), "mon");
+        assert_eq!(next.date().weekday(), jiff::civil::Weekday::Monday);
         let weekend = Schedule::parse(Some("18:00 sat,sun"), None).unwrap();
         let next = weekend.next_after(&at("2026-11-29T19:00")).unwrap();
         assert_eq!(next.datetime(), "2026-12-05T18:00".parse().unwrap());

@@ -129,14 +129,6 @@ impl Envelope {
         }
     }
 
-    /// The same message in conversation `conv`.
-    pub fn in_conversation(self, conv: Uuid) -> Self {
-        Self {
-            conv: Some(conv),
-            ..self
-        }
-    }
-
     /// The body as `T`.
     pub fn body<T: DeserializeOwned>(&self) -> Result<T, serde_json::Error> {
         T::deserialize(&self.body)
@@ -182,8 +174,11 @@ mod tests {
                 text: "open firefox".to_owned(),
                 speaker_verified: false,
             },
-        )
-        .in_conversation(Uuid::new_v4());
+        );
+        let hello = Envelope {
+            conv: Some(Uuid::new_v4()),
+            ..hello
+        };
         let decoded = Envelope::decode(&hello.encode()).unwrap();
         assert_eq!(decoded, hello);
         assert_eq!(decoded.body::<Utterance>().unwrap().text, "open firefox");
@@ -191,7 +186,10 @@ mod tests {
 
     #[test]
     fn answer_links_back() {
-        let question = Envelope::new(Kind::Rpc, "cli", "hub", ()).in_conversation(Uuid::new_v4());
+        let question = Envelope {
+            conv: Some(Uuid::new_v4()),
+            ..Envelope::new(Kind::Rpc, "cli", "hub", ())
+        };
         let answer = question.answer(Kind::RpcResult, "hub", ());
         assert_eq!(answer.re, Some(question.id));
         assert_eq!(answer.conv, question.conv);
