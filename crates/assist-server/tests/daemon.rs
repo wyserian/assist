@@ -482,6 +482,8 @@ async fn serves_the_page_with_strict_headers() {
     assert!(page.contains("<title>assist</title>"));
     let script = get(daemon.port, "/app.js").await.to_ascii_lowercase();
     assert!(script.contains("content-type: text/javascript"));
+    let icon = get(daemon.port, "/icon.svg").await.to_ascii_lowercase();
+    assert!(icon.contains("content-type: image/svg+xml"), "{icon}");
     assert!(get(daemon.port, "/nope").await.starts_with("HTTP/1.1 404"));
 }
 

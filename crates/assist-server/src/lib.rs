@@ -52,6 +52,7 @@ pub use nodes::Nodes;
 const INDEX_HTML: &str = include_str!("../../../web/index.html");
 const APP_JS: &str = include_str!("../../../web/app.js");
 const STYLE_CSS: &str = include_str!("../../../web/style.css");
+const ICON_SVG: &str = include_str!("../../../web/icon.svg");
 
 const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; \
                    connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
@@ -123,6 +124,7 @@ pub async fn serve(
             "/style.css",
             get(|| page(STYLE_CSS, "text/css; charset=utf-8")),
         )
+        .route("/icon.svg", get(|| page(ICON_SVG, "image/svg+xml")))
         .route("/ws", get(websocket))
         .route("/auth", post(sign_in))
         .route("/hook/{name}", post(hooks::call))

@@ -32,7 +32,8 @@
     <application
         android:name=".AssistApp"
         android:allowBackup="false"
-        android:label="Assist"
+        android:icon="@mipmap/ic_launcher"
+            android:label="Assist"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
@@ -54,6 +55,7 @@
         <service
             android:name=".AssistAccessibility"
             android:exported="false"
+            android:icon="@mipmap/ic_launcher"
             android:label="Assist"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
@@ -71,6 +73,7 @@
         <service
             android:name=".NotifyListener"
             android:exported="false"
+            android:icon="@mipmap/ic_launcher"
             android:label="Assist"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
