@@ -111,10 +111,11 @@ phone.
 
 ## Talking to the computer from the phone
 
-With **Send to <computer>** on, everything you type or say (with **Talk** or after the wake word) goes to the computer's
-assistant as its owner, with `owner_remote` trust: for example `run backup` or
+With **Send to <computer>** on, everything you type or say (with the mic button or after the
+wake word) goes to the computer's assistant as its owner, with `owner_remote` trust: for example `run backup` or
 `open firefox` on the computer. Replies and job output show in the phone's chat. Switch it
-off to talk to the phone itself.
+off to talk to the phone itself. Phone-only commands said this way ("call mom") come back
+to the phone, as they do when typed on the computer.
 
 ## Seeing your devices
 

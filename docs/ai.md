@@ -73,8 +73,7 @@ Okay, I'll remember that.
 ```
 
 - The model keeps the last 10 lines of each conversation as context.
-- If it does not answer (service down, timeout), you get the usual "Sorry, please say that
-  again."
+- If it does not answer (service down, timeout), you get the usual "Again?"
 - It works in the dashboard chat, `assist run`, `assist listen`, the Telegram bot and from a
   paired phone. It does not run in `assist shell`, which has no daemon.
 

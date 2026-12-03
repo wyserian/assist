@@ -14,8 +14,9 @@ Sending.
 > run build | filter error | save build-errors.txt
 ```
 
-Version 0.11.0. Pre-release: the desktop, the phone app, the link between them, messaging, plugins, optional AI, dev tools and Home Assistant work; see
-[Status](#status) for what comes next.
+Version 0.11.0, plus unreleased changes on `main` (see [Status](#status)). Pre-release: the
+desktop, the phone app, the link between them, messaging, plugins, optional AI, dev tools and
+Home Assistant work.
 
 ## Contents
 
@@ -101,10 +102,10 @@ Windows, `~/.config/assist` on Linux). Start from
 
 1. Build and install the app (see [docs/android.md](docs/android.md)):
    ```sh
-   just android
+   just android            # debug build, or: just android-release (signed with your key)
    adb install -r android/app/build/outputs/apk/debug/app-debug.apk
    ```
-2. Open Assist and allow contacts. Type or tap the mic and say what you want.
+2. Open Assist and allow contacts. Type, or tap the mic and say what you want.
 3. To link it with the computer, run `assist pair` there and scan the code in the app with
    **Link to computer**.
 4. Optional: install the **ntfy** app so the computer can wake the phone while Assist is
@@ -199,6 +200,13 @@ More in [docs/security.md](docs/security.md).
 | 7 | Plugins and optional AI | Done (v0.9.0): AI fallback with conversation, rephrasing and memory suggestions, planned autopilot goals, MCP plugins. MCP server and echo cancellation deferred |
 | 8 | Dev and security tooling | Done (v0.10.0): build/test/lint helpers, reading web pages, nmap/ffuf/nuclei within your scan scope |
 | 9 | Hardware | In progress: MQTT with Home Assistant done (v0.11.0); Raspberry Pi and GPIO, Arduino, ESP32 and room microphones wait for boards |
+
+Unreleased on `main`: `assist serve --open` replaces `assist ui` (autostart opens the
+dashboard); `assist listen` takes typed requests at a `>` prompt; `assist shell` keeps its
+prompt after job output; color codes are removed from program output; the phone app has a
+single send-or-mic button, an app icon, the id `com.wyserian.assist`, and sends wake-word
+requests to the computer too when **Send to <computer>** is on; `just android-release` builds
+a signed APK.
 
 ## Building from source
 

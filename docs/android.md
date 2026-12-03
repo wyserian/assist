@@ -65,15 +65,18 @@ With USB debugging on and the phone connected:
 
 ```sh
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb install -r android/app/build/outputs/apk/release/assist-release.apk   # the release build
 ```
 
-`-r` keeps the app's data (pairing, models, notes) when updating.
+`-r` keeps the app's data (pairing, models, notes) when updating. The app's id is
+`com.wyserian.assist`; earlier builds were `dev.assist.app`, a different app to Android, so
+uninstall that one (`adb uninstall dev.assist.app`) and pair again.
 
 ## First start
 
 1. Open **Assist**.
 2. Allow **contacts**, so "call mom" and "text dad" find people by name.
-3. Type a request in **Say something** and tap **Send**, or tap **Talk** and say it.
+3. Type a request in **Say something** and tap the send button, or tap the mic and say it.
 
 Other permissions are asked the first time a request needs them: phone (calls), SMS,
 microphone, notifications, camera (only while scanning a pairing code) and screen capture
@@ -83,8 +86,8 @@ microphone, notifications, camera (only while scanning a pairing code) and scree
 
 | Control | What |
 | --- | --- |
-| **Say something** + **Send** | A typed request |
-| **Talk** | Push-to-talk: one spoken request; **Stop** ends it early |
+| **Say something** + send button | A typed request. The button beside the field is the send arrow while there is text |
+| Mic button | Push-to-talk: one spoken request. It is the mic while the field is empty, and a stop square while listening, which ends it early |
 | **Listen for the wake word** | Hands-free: listens for "hey Bee" in the background, with a notification while it does |
 | **Yes** / **No** | Appear when a request heard by the wake word needs a confirmation |
 | **Link to computer** | Pair with the computer (see below) |

@@ -92,7 +92,8 @@ want (`open firefox`, `run build`, `search rust tokio`). Words the shell handles
 | `help` | Show this list |
 | `exit` | Stop all jobs and quit (Ctrl+C does the same) |
 
-Job output is printed as `[#id] line`. Input lines longer than 8 KB are refused. With input
+Job output is printed as `[#id] line`, without the color codes programs add, and the `>`
+prompt comes back after it. Input lines longer than 8 KB are refused. With input
 piped in (`echo "run build" | assist shell`) the shell waits for the jobs to finish.
 
 The shell does not reach paired devices: phone commands ("call mom") need the daemon, so use
