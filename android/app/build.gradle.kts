@@ -10,7 +10,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.assist.app"
+        // The id phones and stores know the app by; the Kotlin package stays dev.assist.app.
+        applicationId = "com.wyserian.assist"
         minSdk = 26
         targetSdk = 36
         versionCode = 7

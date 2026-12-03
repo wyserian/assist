@@ -56,7 +56,7 @@ The APK is `android/app/build/outputs/apk/release/assist-release.apk`. It needs 
 with build-tools 36.1.0, besides the tools above.
 
 Android refuses to update an app signed with another key, so going from the debug build to
-the release build (or back) means `adb uninstall dev.assist.app` first, which deletes the
+the release build (or back) means `adb uninstall com.wyserian.assist` first, which deletes the
 app's data (pairing, models, notes); pair again afterwards.
 
 ## Install
@@ -162,7 +162,7 @@ its private files. With a debug build you can put one there:
 
 ```sh
 adb push config.toml /data/local/tmp/assist-config.toml
-adb shell run-as dev.assist.app cp /data/local/tmp/assist-config.toml files/config.toml
+adb shell run-as com.wyserian.assist cp /data/local/tmp/assist-config.toml files/config.toml
 adb shell rm /data/local/tmp/assist-config.toml
 ```
 
