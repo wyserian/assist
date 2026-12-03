@@ -15,15 +15,22 @@ the computer; the phone is in [android.md](android.md#voice).
    request: "hey Bee, open firefox".
 
 ```text
-Listening on Headset Microphone. Say "hey bee" first; Enter pauses, Ctrl+C stops.
+Listening on Headset Microphone. Say "hey bee" first or type; Enter alone pauses, Ctrl+C stops.
 > open firefox  [voice 0.52]
 Opening firefox.
+> open code
+Opening code.
+>
 ```
 
 | Key | What |
 | --- | --- |
-| Enter | Pause or resume the microphone |
+| A typed line, then Enter | Runs it as if typed in `assist run` (keyboard trust, not spoken) |
+| Enter alone | Pause or resume the microphone |
 | Ctrl+C | Stop listening |
+
+A question asked by voice ("Call mom?") is answered by voice or in the dashboard, not at the
+prompt.
 
 `--device <text>` picks the microphone whose name contains the text. By default a connected
 headset is used, else the system default.

@@ -16,11 +16,11 @@ use anyhow::{bail, Result};
 use assist_core::replies::{Line, Replies};
 use assist_proto::Reply;
 use assist_voice::{Attention, Mic, Speaker, SpeakerModel, VoiceError, Voiceprint, SPEAKER_MODEL};
-use tokio::io::AsyncBufReadExt;
 use tokio::sync::mpsc as async_mpsc;
 
 use crate::client::Client;
 use crate::display::printable;
+use crate::repl::{prompt, Input, LineReader, MAX_INPUT};
 use crate::setup::Paths;
 
 /// What the voice thread reports.
@@ -45,7 +45,8 @@ struct Setup {
     owner: Option<Voiceprint>,
 }
 
-/// Listens until Ctrl+C; Enter pauses and resumes the microphone.
+/// Listens until Ctrl+C, with a prompt for typed requests; Enter alone pauses and resumes the
+/// microphone.
 pub async fn run(paths: &Paths, device: Option<String>) -> Result<()> {
     let config = crate::setup::load_config(paths)?;
     let replies = Replies::new(&config);
@@ -63,6 +64,10 @@ pub async fn run(paths: &Paths, device: Option<String>) -> Result<()> {
     }
     let mut client = Client::connect(paths.data(), true).await?;
     client.subscribe(&["notices"]).await?;
+    // Typed lines get keyboard trust, so they go over a connection of their own.
+    // shortcut: a question asked by voice is answered by voice or in the dashboard, not by
+    // typing; share one conversation if typed answers are wanted.
+    let mut typed = Client::connect(paths.data(), false).await?;
     println!("Loading voice models...");
 
     let paused = Arc::new(AtomicBool::new(false));
@@ -78,43 +83,46 @@ pub async fn run(paths: &Paths, device: Option<String>) -> Result<()> {
             }
         })?;
 
-    let mut stdin = tokio::io::BufReader::new(tokio::io::stdin()).lines();
+    let mut stdin = LineReader::new(tokio::io::stdin());
     let mut stdin_open = true;
     let result = loop {
         tokio::select! {
             _ = tokio::signal::ctrl_c() => break Ok(()),
-            line = stdin.next_line(), if stdin_open => match line {
-                Ok(Some(_)) => {
+            line = stdin.next(), if stdin_open => match line {
+                Ok(Input::Line(line)) if line.trim().is_empty() => {
                     let pause = !paused.load(Ordering::Relaxed);
                     paused.store(pause, Ordering::Relaxed);
                     println!("{}", if pause { "Paused. Enter resumes." } else { "Listening." });
                 }
-                _ => stdin_open = false,
+                Ok(Input::Line(line)) => show(&typed.say(line.trim()).await?),
+                Ok(Input::TooLong) => println!("Line too long (max {MAX_INPUT} bytes)."),
+                Ok(Input::End) | Err(_) => stdin_open = false,
             },
             notice = client.notice() => match notice {
                 Ok(notice) => {
-                    println!("{}", printable(&notice.text));
+                    println!("\r{}", printable(&notice.text));
                     let _ = say_tx.try_send(notice.text);
                 }
                 Err(err) => break Err(err),
             },
             heard = heard.recv() => match heard {
                 Some(Heard::Ready(mic)) => {
-                    println!("Listening on {mic}. Say \"{}\" first; Enter pauses, Ctrl+C stops.", printable(&hint));
+                    println!("Listening on {mic}. Say \"{}\" first or type; Enter alone pauses, Ctrl+C stops.", printable(&hint));
                     let greeting = replies.line(Line::Greeting, &[]);
                     println!("{}", printable(&greeting));
                     let _ = say_tx.try_send(greeting);
                 }
                 Some(Heard::Woke) => {
                     let line = replies.line(Line::Wake, &[]);
-                    println!("{}", printable(&line));
+                    println!("\r{}", printable(&line));
                     let _ = say_tx.try_send(line);
                 }
                 Some(Heard::Text(text, score)) => {
                     let verified = score.is_some_and(|score| score >= threshold);
+                    // `\r` writes over the waiting prompt.
                     match score {
-                        Some(score) => println!("> {}  [voice {score:.2}]", printable(&text)),
-                        None => println!("> {}", printable(&text)),
+                        Some(score) => println!("\r> {}  [voice {score:.2}]", printable(&text)),
+                        None => println!("\r> {}", printable(&text)),
                     }
                     let reply = client.say_as(&text, verified).await?;
                     show(&reply);
@@ -126,6 +134,9 @@ pub async fn run(paths: &Paths, device: Option<String>) -> Result<()> {
                 Some(Heard::Failed(error)) => break Err(anyhow::anyhow!("voice: {error}")),
                 None => break Ok(()),
             },
+        }
+        if stdin_open {
+            prompt();
         }
     };
     drop(say_tx);

@@ -281,13 +281,14 @@ assist listen
 assist listen --device "USB"
 ```
 
-Talks to the daemon by voice and speaks its replies. The first time it asks before
+Talks to the daemon by voice and speaks its replies; its `>` prompt takes typed requests too. The first time it asks before
 downloading the voice models (about 100 MB). Say the wake phrase first ("hey Bee"); after a
 request, follow-ups within `[voice] awake` (default 60 s) need no wake phrase.
 
 | Key | What |
 | --- | --- |
-| Enter | Pause or resume the microphone |
+| A typed line, then Enter | Runs it like `assist run` (keyboard trust, not spoken) |
+| Enter alone | Pause or resume the microphone |
 | Ctrl+C | Quit |
 
 | Option | What |

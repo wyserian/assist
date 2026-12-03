@@ -33,7 +33,7 @@ Say what you want, for example: open firefox, run build, search rust tokio.
   exit          stop all jobs and quit";
 
 /// Longer input lines are rejected instead of buffered.
-const MAX_INPUT: usize = 8 * 1024;
+pub(crate) const MAX_INPUT: usize = 8 * 1024;
 
 struct Repl {
     scheduler: Scheduler,
@@ -102,7 +102,7 @@ pub async fn run(paths: Paths) -> Result<()> {
     Ok(())
 }
 
-fn prompt() {
+pub(crate) fn prompt() {
     print!("> ");
     let _ = io::stdout().flush();
 }
@@ -221,7 +221,7 @@ fn parse_id(text: &str) -> Option<JobId> {
 }
 
 /// One line of user input.
-enum Input {
+pub(crate) enum Input {
     Line(String),
     TooLong,
     End,
@@ -229,14 +229,14 @@ enum Input {
 
 /// Reads lines of at most [`MAX_INPUT`] bytes. Cancel-safe: a partial line is kept between
 /// calls, so it can be used in `select!`.
-struct LineReader<R> {
+pub(crate) struct LineReader<R> {
     reader: BufReader<R>,
     line: Vec<u8>,
     overflow: bool,
 }
 
 impl<R: AsyncRead + Unpin> LineReader<R> {
-    fn new(reader: R) -> Self {
+    pub(crate) fn new(reader: R) -> Self {
         Self {
             reader: BufReader::new(reader),
             line: Vec::new(),
@@ -244,7 +244,7 @@ impl<R: AsyncRead + Unpin> LineReader<R> {
         }
     }
 
-    async fn next(&mut self) -> io::Result<Input> {
+    pub(crate) async fn next(&mut self) -> io::Result<Input> {
         loop {
             let available = self.reader.fill_buf().await?;
             if available.is_empty() {
