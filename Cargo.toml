@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/assist-proto", "crates/assist-core", "crates/assist-actions", "crates/assist-server", "crates/assist-cli", "crates/assist-voice", "crates/assist-ffi", "crates/assist-net", "crates/assist-telegram", "crates/assist-ai", "crates/assist-mcp", "crates/assist-mqtt"]
 
 [workspace.package]
-version = "0.11.0"
+version = "0.12.0"
 edition = "2021"
 rust-version = "1.95"
 license = "MIT OR Apache-2.0"

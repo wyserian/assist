@@ -77,6 +77,9 @@ impl Ai {
             return Err("[ai] model is empty".to_owned());
         }
         // reqwest uses the process-wide TLS provider; ring is the one iroh brings.
+        // shortcut: ring has no post-quantum key exchange (rustls deprecates it for that);
+        // move to aws-lc-rs once it cross-builds for Android without trouble.
+        #[allow(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
         let http = reqwest::Client::builder()
             .timeout(timeout)
