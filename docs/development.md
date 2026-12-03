@@ -139,7 +139,9 @@ The full list is in [CLAUDE.md](../CLAUDE.md). The main ones:
 - A change that alters the plan updates PLAN.md (the section and the section 13 decision log)
   in the same commit.
 - Versions are shared by the whole workspace (`[workspace.package] version`) and tagged
-  `vX.Y.Z`.
+  `vX.Y.Z` with an annotated tag. Its message is the release notes: a title line, the major
+  changes as users see them, then every commit since the previous tag, from
+  `git log --no-merges --format="- %h %s" vPREV..HEAD`.
 
 ## Adding a language
 
