@@ -37,7 +37,7 @@ sherpa_archives := justfile_directory() / "target" / "sherpa-archives"
 android: _android-bindings
     cd android && ./gradlew assembleDebug
 
-# Android release APK signed with your key (docs/android.md); apksigner asks for its password
+# Android release APK signed with your key (docs/phone.md); apksigner asks for its password
 android-release keystore=(home_directory() / "assist-release.jks"): (_keystore keystore) _android-bindings
     cd android && ./gradlew assembleRelease
     {{ android_build_tools / "zipalign" }} -p -f 4 {{ apk_release / "app-release-unsigned.apk" }} {{ apk_release / "app-release-aligned.apk" }}
@@ -47,7 +47,7 @@ android_build_tools := env("ANDROID_HOME", "") / "build-tools" / "36.1.0"
 apk_release := "android/app/build/outputs/apk/release"
 
 _keystore path:
-    @echo "{{ if path_exists(path) == "true" { "keystore: " + path } else { error("no keystore at " + path + "; make one with keytool, see docs/android.md") } }}"
+    @echo "{{ if path_exists(path) == "true" { "keystore: " + path } else { error("no keystore at " + path + "; make one with keytool, see docs/phone.md") } }}"
 
 # the core for each ABI, and its Kotlin bindings generated from the host build
 _android-bindings: _android-core

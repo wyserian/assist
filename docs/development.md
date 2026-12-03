@@ -76,7 +76,7 @@ belong to actions and adapters.
    - `run()` streams `Chunk`s to the output and stops promptly on cancel.
    - Blocking work (OS calls, models, files) goes to `spawn_blocking` or its own thread.
 2. Put it behind a Cargo feature and register it in `builtin()`.
-3. Add its phrases to a file in `config/phrases/en/` (see [phrases.md](phrases.md)).
+3. Add its phrases to a file in `config/phrases/en/` (see [Phrases and replies](reference.md#phrases-and-replies)).
 4. Add matcher cases to `config/cases.toml` and unit tests without hardware (traits with
    fakes for OS and voice code).
 5. Never put confirmation logic in the action: the capabilities, the policy table and

@@ -96,11 +96,11 @@ To start the daemon at login, with the dashboard: `assist install-autostart`.
 Configuration lives in `config.toml` in your config directory (`%APPDATA%\assist\config` on
 Windows, `~/.config/assist` on Linux). Start from
 [`config/config.example.toml`](config/config.example.toml). Details:
-[docs/install.md](docs/install.md) and [docs/config.md](docs/config.md).
+[Install](docs/guide.md#install) and [Configuration](docs/reference.md#configuration).
 
 ## Quick start: phone
 
-1. Build and install the app (see [docs/android.md](docs/android.md)):
+1. Build and install the app (see [Android app](docs/phone.md#android-app)):
    ```sh
    just android            # debug build, or: just android-release (signed with your key)
    adb install -r android/app/build/outputs/apk/debug/app-debug.apk
@@ -128,28 +128,17 @@ Windows, `~/.config/assist` on Linux). Start from
 | `ocr screen \| filter error \| count` | A pipe of three stages |
 | `assist stop all` | Stops every job (also the STOP ALL button, or `stop all` in the shell) |
 
-The full list is in [docs/commands.md](docs/commands.md).
+The full list is in [Commands](docs/guide.md#commands).
 
 ## Documentation
 
-| Page | Covers |
+| File | Covers |
 | --- | --- |
-| [docs/README.md](docs/README.md) | Index of the documentation |
-| [Install](docs/install.md) | Requirements, installing, autostart, file locations, updating |
-| [CLI](docs/cli.md) | Every `assist` command and option, and the interactive shell |
-| [Commands](docs/commands.md) | Everything you can say or type, with examples |
-| [Pipes and automation](docs/automation.md) | Pipes, saved pipes, schedules, triggers, facts, proactive rules, autopilot |
-| [Configuration](docs/config.md) | Every `config.toml` section and key |
-| [Phrases and replies](docs/phrases.md) | Phrase syntax, your own phrases, learning from misses, rewording replies |
-| [Voice](docs/voice.md) | Listening, wake word, voiceprint, models |
-| [Dashboard](docs/dashboard.md) | The web control panel, tab by tab |
-| [Android app](docs/android.md) | Building, installing, permissions and using the phone app |
-| [Devices](docs/devices.md) | Pairing the phone, running phone commands from the computer, push wake-ups |
-| [Home Assistant](docs/home-assistant.md) | MQTT: buttons and sensors in Home Assistant, topics as facts |
-| [Plugins](docs/plugins.md) | MCP servers whose tools become commands, pinned and granted |
-| [AI](docs/ai.md) | The optional AI model: chat, proposals, memory suggestions |
-| [Telegram](docs/telegram.md) | The Telegram bot, and your own Telegram account |
-| [Security](docs/security.md) | Trust levels, confirmations, policy, secrets, audit log, network |
+| [docs/README.md](docs/README.md) | Index of the documentation, with a topic finder and the words used |
+| [Using assist](docs/guide.md) | [Install](docs/guide.md#install), [CLI](docs/guide.md#cli-reference), [commands](docs/guide.md#commands), [pipes and automation](docs/guide.md#pipes-and-automation), [voice](docs/guide.md#voice), [dashboard](docs/guide.md#dashboard) |
+| [Phone and devices](docs/phone.md) | [Android app](docs/phone.md#android-app), [pairing and phone commands from the computer](docs/phone.md#devices-computer-and-phone-together) |
+| [Integrations](docs/integrations.md) | [AI](docs/integrations.md#ai-optional), [MCP plugins](docs/integrations.md#plugins-mcp), [Telegram](docs/integrations.md#telegram), [Home Assistant](docs/integrations.md#mqtt-and-home-assistant) |
+| [Configuration and security](docs/reference.md) | [Every config key](docs/reference.md#configuration), [phrases and replies](docs/reference.md#phrases-and-replies), [security](docs/reference.md#security) |
 | [Development](docs/development.md) | Workspace, build recipes, tests, code rules, contributing |
 
 [PLAN.md](PLAN.md) is the design document: architecture, roadmap and decision log.
@@ -185,7 +174,7 @@ The full list is in [docs/commands.md](docs/commands.md).
 - Every action is recorded in a hash-chained audit log.
 - Paired devices are known by their key; an unknown key can only pair, with a one-time code.
 
-More in [docs/security.md](docs/security.md).
+More in [Security](docs/reference.md#security).
 
 ## Status
 
@@ -219,8 +208,8 @@ just test       # all tests
 just lint       # fmt, clippy (warnings are errors), cargo deny
 just shell      # the interactive shell from source
 just run        # the daemon from source
-just android    # the Android APK (needs the NDK, see docs/android.md)
-just android-release  # the signed release APK (your key, see docs/android.md)
+just android    # the Android APK (needs the NDK, see docs/phone.md)
+just android-release  # the signed release APK (your key, see docs/phone.md)
 ```
 
 See [docs/development.md](docs/development.md).

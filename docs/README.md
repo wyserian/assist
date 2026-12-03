@@ -3,36 +3,35 @@
 The user and developer guide for assist 0.11.0. The project overview is in the
 [README](../README.md); the design and its reasons are in [PLAN.md](../PLAN.md).
 
-## Using assist
+The documentation is five files, one per topic. Each starts with its own contents list.
 
-| Page | Read it to |
+| File | Covers |
 | --- | --- |
-| [Install](install.md) | Install assist on the computer, start it at login, find its files, update it |
-| [CLI](cli.md) | Look up any `assist` command, its options and the interactive shell |
-| [Commands](commands.md) | See everything you can say or type, with examples and what asks first |
-| [Pipes and automation](automation.md) | Chain commands, save pipes, schedule them, react to facts, set up proactive rules and autopilot |
-| [Voice](voice.md) | Talk to the computer, set the wake word, record your voiceprint |
-| [Dashboard](dashboard.md) | Use the web control panel |
-| [Android app](android.md) | Build, install and use the phone app |
-| [Devices](devices.md) | Pair the phone, run phone commands from the computer, wake the phone by push |
-| [AI](ai.md) | Add an optional AI model for chat and proposals |
-| [Home Assistant](home-assistant.md) | Join your MQTT broker: buttons, sensors, topics as facts |
-| [Plugins](plugins.md) | Add MCP servers whose tools become commands |
-| [Telegram](telegram.md) | Talk to assist from Telegram, and send and read as yourself |
+| [Using assist](guide.md) | Installing, the CLI, everything you can say, pipes and automation, voice, the dashboard |
+| [Phone and devices](phone.md) | The Android app, pairing it with the computer, phone commands from the computer |
+| [Integrations](integrations.md) | The optional AI model, MCP plugins, Telegram, MQTT and Home Assistant |
+| [Configuration and security](reference.md) | Every `config.toml` key, phrases and replies, trust levels and the audit log |
+| [Development](development.md) | Building, testing and changing the code; rules every change follows |
 
-## Setting it up your way
+## Find a topic
 
-| Page | Read it to |
+| Read | To |
 | --- | --- |
-| [Configuration](config.md) | Every `config.toml` section and key, with defaults |
-| [Phrases and replies](phrases.md) | Teach new phrases, override built-in ones, reword replies |
-| [Security](security.md) | Understand trust levels, confirmations, the policy table, secrets and the audit log |
-
-## Working on assist
-
-| Page | Read it to |
-| --- | --- |
-| [Development](development.md) | Build, test and change the code; rules every change follows |
+| [Install](guide.md#install) | Install assist on the computer, start it at login, find its files, update it |
+| [CLI reference](guide.md#cli-reference) | Look up any `assist` command, its options and the interactive shell |
+| [Commands](guide.md#commands) | See everything you can say or type, with examples and what asks first |
+| [Pipes and automation](guide.md#pipes-and-automation) | Chain commands, save pipes, schedule them, react to facts, set up proactive rules and autopilot |
+| [Voice](guide.md#voice) | Talk to the computer, set the wake word, record your voiceprint |
+| [Dashboard](guide.md#dashboard) | Use the web control panel |
+| [Android app](phone.md#android-app) | Build, install and use the phone app |
+| [Devices](phone.md#devices-computer-and-phone-together) | Pair the phone, run phone commands from the computer, wake the phone by push |
+| [AI](integrations.md#ai-optional) | Add an optional AI model for chat and proposals |
+| [Plugins](integrations.md#plugins-mcp) | Add MCP servers whose tools become commands |
+| [Telegram](integrations.md#telegram) | Talk to assist from Telegram, and send and read as yourself |
+| [Home Assistant](integrations.md#mqtt-and-home-assistant) | Join your MQTT broker: buttons, sensors, topics as facts |
+| [Configuration](reference.md#configuration) | Every `config.toml` section and key, with defaults |
+| [Phrases and replies](reference.md#phrases-and-replies) | Teach new phrases, override built-in ones, reword replies |
+| [Security](reference.md#security) | Understand trust levels, confirmations, the policy table, secrets and the audit log |
 
 ## Words used in these pages
 
