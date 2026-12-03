@@ -45,7 +45,8 @@ pub fn run(paths: &Paths, remove: bool) -> Result<()> {
     Ok(())
 }
 
-/// What the login entry runs: `<exe> --config <config> --data-dir <data> serve`.
+/// What the login entry runs: `<exe> --config <config> --data-dir <data> serve --open`, so
+/// the dashboard opens at login.
 #[derive(Debug)]
 pub struct Launch {
     exe: PathBuf,

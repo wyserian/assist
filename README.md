@@ -85,13 +85,12 @@ assist shell
 Or run the daemon and talk to it:
 
 ```sh
-assist serve                # keep this running
+assist serve --open         # keep this running; opens the dashboard, signed in
 assist run open firefox     # in another terminal
-assist ui                   # the dashboard, signed in
 assist listen               # voice; asks before downloading the models
 ```
 
-To start the daemon at login: `assist install-autostart`.
+To start the daemon at login, with the dashboard: `assist install-autostart`.
 
 Configuration lives in `config.toml` in your config directory (`%APPDATA%\assist\config` on
 Windows, `~/.config/assist` on Linux). Start from

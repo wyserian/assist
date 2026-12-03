@@ -3,7 +3,7 @@
 //! - Every request must name the daemon by its loopback address in `Host` (stops DNS
 //!   rebinding) and, from a browser, come from the daemon's own page (`Origin`).
 //! - The CLI sends the token from the user-only `token` file as `Authorization: Bearer`.
-//! - A browser gets a one-time code from `assist ui` in the page URL fragment, swaps it once
+//! - A browser gets a one-time code from `assist serve --open` in the page URL fragment, swaps it once
 //!   for an `HttpOnly`, `SameSite=Strict` session cookie, and uses that.
 //! - After [`MAX_FAILURES`] failed attempts in a minute, further failures are answered with
 //!   `429 Too Many Requests`. Valid credentials always pass, so the owner is never locked out.

@@ -42,7 +42,12 @@ struct Cli {
 #[derive(Subcommand)]
 enum Command {
     /// Start the daemon on the loopback address from [server] bind.
-    Serve,
+    Serve {
+        /// Also open the dashboard in the default browser, signed in; with a daemon already
+        /// running, only that.
+        #[arg(long)]
+        open: bool,
+    },
     /// Say something to the daemon and follow the jobs it starts, e.g. assist run open firefox.
     Run {
         /// What to say.
@@ -86,12 +91,6 @@ enum Command {
         /// The sentence.
         #[arg(required = true, trailing_var_arg = true)]
         text: Vec<String>,
-    },
-    /// Open the dashboard in the default browser, signed in.
-    Ui {
-        /// Print the one-time sign-in link instead of opening a browser.
-        #[arg(long)]
-        print: bool,
     },
     /// Autopilot goals: list, on, off, pause <goal> or resume <goal>.
     Autopilot {
@@ -173,7 +172,7 @@ fn main() -> Result<ExitCode> {
         .build()?;
     runtime.block_on(async {
         match cli.command {
-            Command::Serve => daemon::run(paths).await?,
+            Command::Serve { open } => daemon::run(paths, open).await?,
             Command::Run { text } => return commands::run(&paths, &text.join(" ")).await,
             Command::Jobs => commands::jobs(&paths).await?,
             Command::Facts => commands::facts(&paths).await?,
@@ -193,7 +192,6 @@ fn main() -> Result<ExitCode> {
             Command::Pair => commands::pair(&paths).await?,
             Command::Telegram { action } => commands::telegram(&paths, action.as_deref()).await?,
             Command::Explain { text } => commands::explain(&paths, &text.join(" ")).await?,
-            Command::Ui { print } => commands::ui(&paths, print).await?,
             Command::Secret(SecretCommand::List) => commands::secret_list(&paths).await?,
             Command::Secret(SecretCommand::Set { name }) => {
                 commands::secret_set(&paths, &name).await?;

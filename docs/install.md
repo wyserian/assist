@@ -55,12 +55,12 @@ cargo install --path crates/assist-cli --no-default-features
    Type `help`, then for example `open firefox`.
 3. Start the daemon, which the dashboard, `assist run`, `assist listen` and the phone need:
    ```sh
-   assist serve
+   assist serve --open
    ```
+   `--open` also opens the dashboard in your browser, signed in.
 4. In another terminal:
    ```sh
    assist run search rust tokio
-   assist ui
    ```
 
 ## Start at login
@@ -69,8 +69,11 @@ cargo install --path crates/assist-cli --no-default-features
 assist install-autostart
 ```
 
-- **Windows:** a shortcut in the Startup folder that starts `assist serve` with no window.
-- **Linux:** a systemd user service.
+- **Windows:** a shortcut in the Startup folder that starts `assist serve --open` with no
+  window.
+- **Linux:** a systemd user service running `assist serve --open`.
+
+At login the dashboard opens in your browser, signed in.
 
 The entry uses the same `--config` and `--data-dir` you passed, if any. Remove it with:
 

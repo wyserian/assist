@@ -339,9 +339,11 @@ async fn sign_in(State(state): State<AppState>, Json(otp): Json<Otp>) -> Respons
 
 fn refused(refusal: Refusal) -> Response {
     match refusal {
-        Refusal::Unauthorized => {
-            (StatusCode::UNAUTHORIZED, "sign in with: assist ui").into_response()
-        }
+        Refusal::Unauthorized => (
+            StatusCode::UNAUTHORIZED,
+            "sign in with: assist serve --open",
+        )
+            .into_response(),
         Refusal::TooMany => {
             (StatusCode::TOO_MANY_REQUESTS, "too many failed attempts").into_response()
         }

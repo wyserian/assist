@@ -1,4 +1,4 @@
-//! A Startup-folder shortcut running `conhost.exe --headless "<assist.exe>" ... serve`. The
+//! A Startup-folder shortcut running `conhost.exe --headless "<assist.exe>" ... serve --open`. The
 //! shortcut is written by PowerShell's shell COM object; every path reaches the script as
 //! an environment variable, never as script text.
 
@@ -44,7 +44,7 @@ pub fn write_shortcut(lnk: &Path, launch: &Launch) -> Result<()> {
         arguments.push(' ');
         arguments.push_str(&quote(arg));
     }
-    arguments.push_str(" serve");
+    arguments.push_str(" serve --open");
     let script = "$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:ASSIST_LNK); \
                   $s.TargetPath = $env:ASSIST_TARGET; $s.Arguments = $env:ASSIST_ARGS; \
                   $s.WorkingDirectory = $env:USERPROFILE; $s.WindowStyle = 7; $s.Save()";

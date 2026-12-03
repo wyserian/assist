@@ -22,6 +22,7 @@ use directories::ProjectDirs;
 use crate::keystore::OsKeystore;
 
 /// Where config and data live.
+#[derive(Clone)]
 pub struct Paths {
     config: PathBuf,
     data: PathBuf,

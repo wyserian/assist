@@ -11,7 +11,7 @@ use assist_server::{serve, Nodes, Services};
 use tokio::net::TcpListener;
 
 use crate::setup::{Assistant, Paths};
-use crate::{proactive, triggers};
+use crate::{commands, proactive, triggers};
 
 /// File in the data directory with the address the daemon listens on.
 const ADDR_FILE: &str = "daemon.addr";
@@ -22,8 +22,12 @@ const NOTICE_QUEUE: usize = 64;
 /// How long shutdown waits for stopped jobs to end.
 const STOP_WAIT: Duration = Duration::from_secs(10);
 
-/// Serves until Ctrl+C or "shut down", then stops every job and saves history.
-pub async fn run(paths: Paths) -> Result<()> {
+/// Serves until Ctrl+C or "shut down", then stops every job and saves history. With `open`,
+/// also opens the dashboard; when a daemon already runs, opens its dashboard instead.
+pub async fn run(paths: Paths, open: bool) -> Result<()> {
+    if open && commands::open_dashboard(&paths).await.is_ok() {
+        return Ok(());
+    }
     let assistant = Assistant::start(&paths).await?;
     let bind = assistant.config.server.bind;
     let listener = TcpListener::bind(bind)
@@ -38,6 +42,16 @@ pub async fn run(paths: Paths) -> Result<()> {
         "assist {} listening on http://{addr}",
         env!("CARGO_PKG_VERSION")
     );
+
+    if open {
+        // Its connection waits in the listener's backlog until `serve` below accepts it.
+        let paths = paths.clone();
+        tokio::spawn(async move {
+            if let Err(err) = commands::open_dashboard(&paths).await {
+                println!("Could not open the dashboard: {err}");
+            }
+        });
+    }
 
     let nodes = start_nodes(paths.data(), Arc::clone(&assistant.devices)).await;
     let endpoint = nodes.as_ref().map(|nodes| nodes.endpoint.clone());

@@ -49,7 +49,7 @@ fn unit(launch: &Launch) -> String {
         exec.push_str(&quote(arg));
     }
     format!(
-        "[Unit]\nDescription=assist daemon\n\n[Service]\nExecStart={exec} serve\n\
+        "[Unit]\nDescription=assist daemon\n\n[Service]\nExecStart={exec} serve --open\n\
          Restart=on-failure\n\n[Install]\nWantedBy=default.target\n"
     )
 }

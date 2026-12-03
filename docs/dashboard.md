@@ -6,14 +6,15 @@ control panel for everything it does. It runs on this computer only.
 ## Opening it
 
 ```sh
-assist serve     # if it is not running
-assist ui
+assist serve --open
 ```
 
-`assist ui` opens the default browser with a one-time sign-in link; the browser then keeps a
-session. `assist ui --print` prints the link for another browser on the same computer. The
-address is `http://127.0.0.1:7720` unless `[server] bind` says otherwise; opening it without
-the link asks you to sign in with `assist ui`.
+This starts the daemon if it is not running, and opens the default browser with a one-time
+sign-in link; the browser then keeps a session. With a daemon already running it only opens
+the dashboard. The daemon started at login (`assist install-autostart`) opens it too. When no
+browser opens, the link is printed instead; it works once, within a minute. The address is
+`http://127.0.0.1:7720` unless `[server] bind` says otherwise; opening it without the link
+asks you to sign in with `assist serve --open`.
 
 The **Stop all jobs** button at the top stops every job at once, from any tab.
 

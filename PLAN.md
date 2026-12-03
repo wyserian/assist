@@ -891,7 +891,7 @@ opt-level = 2
 
 - Bind to `127.0.0.1` or the mesh interface only. Never a public interface.
 - Check `Host` (DNS rebinding) and `Origin` on every HTTP/WS request.
-- Auth: CLI sends the token in `Authorization`; the browser gets it via `assist ui` → `/#otp=…`
+- Auth: CLI sends the token in `Authorization`; the browser gets it via `assist serve --open` → `/#otp=…`
   (one-time code in the fragment) exchanged for an `HttpOnly`, `SameSite=Strict` cookie. Tokens
   are random, stored user-only, compared in constant time; failed attempts are rate-limited.
 - Policy table + confirmation binding (§3.5, §3.6) are mandatory. Shell by voice is off; shell
@@ -1118,6 +1118,7 @@ clipboard sync / send file, more languages + offline translation.
 | 2026-12-01 | MQTT (Phase 9 step 1): new crate `assist-mqtt` with `rumqttc` 0.25 (Apache-2.0) as a client of the owner's broker; no embedded broker (`rumqttd` pulls clap, metrics and Prometheus). `[mqtt] { enabled, host, port, user, password (secret), node, discovery_prefix, facts }`. Retained `assist/<node>/status` online/offline (last will); discovery: a button per saved pipe marked `unattended` (command topic `assist/<node>/run/<pipe>`, run through the triggers' `fire_pipe`, payload never read), battery and charging sensors for this computer, a connectivity sensor per paired device (a phone's battery is not known on the hub), all from one JSON state topic every 30 s. Subscribed fact topics set `mqtt.<topic>` (number, bool for true/false/on/off, else text up to 200 characters). Plain TCP only: rumqttc's TLS feature pins rustls-webpki 0.102 with open advisories; TLS waits for a rumqttc release on 0.103. The event loop is only interrupted by shutdown (a cancelled `poll` can lose a message) and publishing runs in separate tasks (the request queue holds 64). Tested against a fake broker built from rumqttc's packet types |
 | 2026-12-01 | Release 0.11.0 ships Phase 9 step 1 (MQTT and Home Assistant); Phase 9 stays open for the hardware parts |
 | 2026-12-04 | "Send to <computer>" on the phone sends every request there, wake-word requests and their Yes/No included; nothing runs on the phone while it is on (owner's choice). Android application id `com.wyserian.assist` |
+| 2026-12-04 | `assist ui` removed: `assist serve --open` opens the dashboard signed in (only that when a daemon already runs), and the login entry from `install-autostart` runs `serve --open` (owner's choice) |
 | 2026-11-23 | Jarvis layer (§3.17): persona, local memory, proactive engine, conversation mode, barge-in, room mics; spread over Phases 2, 3, 7, 9 |
 | 2026-11-23 | Name: project `assist` (crates `assist-*`, binary `assist`). Persona name, wake word and owner address are config only (`[persona]`, defaults "Bee" / "Prime", wake fallback "bumblebee"); nothing persona-specific in code |
 | 2026-11-23 | Autopilot mode (§3.18): opt-in standing goals with allowlists, path scopes, budgets, expiry and an `autopilot` policy column; rules in Phase 3, LLM planning in Phase 7 |

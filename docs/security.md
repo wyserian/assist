@@ -10,7 +10,7 @@ recorded.
   loopback addresses). Nothing on your network can reach it.
 - **The CLI** sends the random token from `<data dir>/token` (readable by your user only).
   Tokens are compared in constant time, and failed attempts are slowed down.
-- **The browser** signs in through `assist ui`: a one-time code in the link's `#` fragment
+- **The browser** signs in through `assist serve --open`: a one-time code in the link's `#` fragment
   is exchanged for an `HttpOnly`, `SameSite=Strict` session cookie.
 - **Host and Origin** are checked on every HTTP and WebSocket request, which stops other
   websites and DNS rebinding.

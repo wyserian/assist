@@ -35,7 +35,6 @@ daemon and the commands that talk to it must use the same `--data-dir`.
 | [`memory`](#memory) | yes | List or forget remembered notes |
 | [`autopilot`](#autopilot) | yes | List, switch or pause autopilot goals |
 | [`secret`](#secret) | yes | List, set or delete secrets |
-| [`ui`](#ui) | yes | Open the dashboard, signed in |
 | [`pair`](#pair) | yes | Show a code to pair a phone |
 | [`nodes`](#nodes) | yes | List paired devices, or unpair one |
 | [`telegram`](#telegram) | yes | Log your own Telegram account in or out |
@@ -52,9 +51,13 @@ When a command needs the daemon and none runs, it says:
 
 ```sh
 assist serve
+assist serve --open
 ```
 
-Runs the daemon in the foreground until Ctrl+C. It:
+Runs the daemon in the foreground until Ctrl+C. With `--open` it also opens the dashboard in
+the default browser, signed in with a one-time link (or prints the link when no browser
+opens); when a daemon already runs, `--open` only opens its dashboard. See
+[dashboard.md](dashboard.md). It:
 
 - listens on `[server] bind` (default `127.0.0.1:7720`; only loopback addresses are
   accepted),
@@ -230,16 +233,6 @@ Secrets tab:
 assist secret set github_token            # then type or paste the value and press Enter
 cat token.txt | assist secret set github_token
 ```
-
-## ui
-
-```sh
-assist ui
-assist ui --print
-```
-
-Opens the dashboard in the default browser, signed in with a one-time link. `--print` prints
-the link instead (for another browser on the same machine). See [dashboard.md](dashboard.md).
 
 ## pair
 
