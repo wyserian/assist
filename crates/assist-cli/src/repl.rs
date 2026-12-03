@@ -84,11 +84,16 @@ pub async fn run(paths: Paths) -> Result<()> {
                 }
                 prompt();
             }
-            event = events.recv() => match event {
-                Ok(event) => repl.show(event),
-                Err(RecvError::Lagged(skipped)) => println!("({skipped} job events skipped)"),
-                Err(RecvError::Closed) => break,
-            },
+            event = events.recv() => {
+                // Job output arrives after the prompt: write over it, then show it again.
+                print!("\r");
+                match event {
+                    Ok(event) => repl.show(event),
+                    Err(RecvError::Lagged(skipped)) => println!("({skipped} job events skipped)"),
+                    Err(RecvError::Closed) => break,
+                }
+                prompt();
+            }
             _ = tokio::signal::ctrl_c() => {
                 let stopped = repl.scheduler.cancel_all();
                 println!("\nStopping {stopped} job(s).");
