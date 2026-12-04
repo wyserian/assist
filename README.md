@@ -226,6 +226,10 @@ crates/
   assist-voice     microphone, speech to text, wake word, voiceprint
   assist-net       device keys, pairing, the iroh network
   assist-ffi       the core for Android (UniFFI)
+  assist-telegram  Telegram as you: login, sending, reading
+  assist-ai        the optional AI model (OpenAI-compatible APIs)
+  assist-mcp       MCP plugins, each pinned by sha256
+  assist-mqtt      MQTT and Home Assistant
 android/           the Android app (Kotlin, Compose)
 web/               the dashboard (plain HTML, CSS, JS)
 config/            example config, built-in phrases, matcher test cases

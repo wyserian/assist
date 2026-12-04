@@ -46,6 +46,10 @@ crates/assist-net      Device keys, pairing codes, peers, framing, the shared ph
 crates/assist-voice    Capture, VAD, wake word, streaming speech to text, voiceprint, TTS
 crates/assist-cli      The `assist` binary: commands, shell, daemon setup, listen, autostart
 crates/assist-ffi      The core for Android through UniFFI: phone actions, voice, the link
+crates/assist-telegram Telegram as the owner: login, sending, unread and new messages
+crates/assist-ai       The optional AI model: one client for OpenAI-compatible chat APIs
+crates/assist-mcp      MCP plugins: pinned servers over stdio whose tools become commands
+crates/assist-mqtt     MQTT: Home Assistant buttons and sensors, topics as facts
 android/               The Kotlin app (Compose): UI, permissions, Android services
 web/                   The dashboard: one HTML page, CSS and JS, embedded in the binary
 config/                Example config, built-in phrases (config/phrases/en), matcher cases

@@ -1,6 +1,6 @@
 [package]
 name = "assist-voice"
-description = "Voice input for assist: microphone capture, voice activity detection, utterance segmentation."
+description = "Voice for assist: capture, voice activity detection, wake word, speech to text, voiceprint, speech."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

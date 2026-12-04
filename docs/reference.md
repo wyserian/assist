@@ -603,7 +603,7 @@ Each action declares capabilities. For each capability and trust level the table
 | `delete` | forget, deletes | confirm | confirm | confirm | confirm | confirm |
 | `rename.bulk` | rename, undo | confirm | confirm | confirm | confirm | confirm |
 | `send` | call, send_sms, send_whatsapp | confirm | confirm | confirm | confirm | confirm |
-| `net.scan` | network tools (planned) | confirm | deny | deny | deny | deny |
+| `net.scan` | portscan, fuzz, vulnscan | confirm | deny | deny | deny | deny |
 | `secrets.write` | setting secrets | allow | deny | deny | deny | deny |
 | `config.write` | changing settings | allow | deny | deny | deny | deny |
 | `admin` | stop all, revoking clients | allow | deny | deny | deny | deny |
