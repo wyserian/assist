@@ -14,12 +14,12 @@ use std::time::Duration;
 
 use anyhow::{bail, Result};
 use assist_core::replies::{Line, Replies};
-use assist_proto::Reply;
+use assist_proto::{JobUpdate, Reply, Stream};
 use assist_voice::{Attention, Mic, Speaker, SpeakerModel, VoiceError, Voiceprint, SPEAKER_MODEL};
 use tokio::sync::mpsc as async_mpsc;
 
-use crate::client::Client;
-use crate::display::printable;
+use crate::client::{Client, Pushed};
+use crate::display::{ended_line, output_line, printable};
 use crate::repl::{prompt, Input, LineReader, MAX_INPUT};
 use crate::setup::Paths;
 
@@ -100,11 +100,16 @@ pub async fn run(paths: &Paths, device: Option<String>) -> Result<()> {
                 Ok(Input::TooLong) => println!("Line too long (max {MAX_INPUT} bytes)."),
                 Ok(Input::End) | Err(_) => stdin_open = false,
             },
-            notice = client.notice() => match notice {
-                Ok(notice) => {
+            pushed = client.pushed() => match pushed {
+                Ok(Pushed::Notice(notice)) => {
                     println!("\r{}", printable(&notice.text));
                     let _ = say_tx.try_send(notice.text);
                 }
+                Ok(Pushed::Job(update)) => show_update(&update),
+                Err(err) => break Err(err),
+            },
+            update = typed.update() => match update {
+                Ok(update) => show_update(&update),
                 Err(err) => break Err(err),
             },
             heard = heard.recv() => match heard {
@@ -154,6 +159,19 @@ fn show(reply: &Reply) {
     }
     for job in &reply.jobs {
         println!("[#{}] {}", job.id, printable(&job.title));
+    }
+}
+
+/// A job's output line or its end, written over the waiting prompt.
+fn show_update(update: &JobUpdate) {
+    let line = match update {
+        JobUpdate::Output { id, stream, text } => {
+            Some(output_line(*id, *stream == Stream::Err, text))
+        }
+        JobUpdate::State { id, state, error } => ended_line(*id, *state, error.as_deref()),
+    };
+    if let Some(line) = line {
+        println!("\r{line}");
     }
 }
 

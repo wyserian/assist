@@ -18,6 +18,15 @@ use tokio_tungstenite::{connect_async, MaybeTlsStream, WebSocketStream};
 
 use crate::daemon::addr_file;
 
+/// What the daemon sends without being asked.
+#[cfg(feature = "voice")]
+pub enum Pushed {
+    /// A proactive message.
+    Notice(Notice),
+    /// Output or a new state of a job this connection started.
+    Job(JobUpdate),
+}
+
 /// Messages kept while waiting for an answer; older ones are dropped.
 const MAX_PENDING: usize = 10_000;
 
@@ -114,22 +123,24 @@ impl Client {
         Ok(())
     }
 
-    /// The next proactive message; other messages that arrive meanwhile are skipped.
+    /// The next proactive message or update of a job; other messages are skipped.
     /// Cancel-safe, so it can wait in a `select!`.
     #[cfg(feature = "voice")]
-    pub async fn notice(&mut self) -> Result<Notice> {
+    pub async fn pushed(&mut self) -> Result<Pushed> {
         loop {
             let message = match self.pending.pop_front() {
                 Some(message) => message,
                 None => self.next().await?,
             };
-            if message.kind == Kind::Notice {
-                return Ok(message.body()?);
+            match message.kind {
+                Kind::Notice => return Ok(Pushed::Notice(message.body()?)),
+                Kind::JobUpdate => return Ok(Pushed::Job(message.body()?)),
+                _ => {}
             }
         }
     }
 
-    /// The next job update.
+    /// The next job update. Cancel-safe.
     pub async fn update(&mut self) -> Result<JobUpdate> {
         loop {
             let message = match self.pending.pop_front() {
