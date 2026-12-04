@@ -14,8 +14,7 @@ Sending.
 > run build | filter error | save build-errors.txt
 ```
 
-Version 0.12.0, plus the unreleased changes on `main` listed under [Status](#status).
-Pre-release: the desktop, the phone app, the link between them, messaging,
+Version 0.13.0. Pre-release: the desktop, the phone app, the link between them, messaging,
 plugins, optional AI, dev tools and Home Assistant work; see [Status](#status) for what comes
 next.
 
@@ -192,14 +191,7 @@ More in [Security](docs/reference.md#security).
 | 8 | Dev and security tooling | Done (v0.10.0): build/test/lint helpers, reading web pages, nmap/ffuf/nuclei within your scan scope |
 | 9 | Hardware | In progress: MQTT with Home Assistant done (v0.11.0); Raspberry Pi and GPIO, Arduino, ESP32 and room microphones wait for boards |
 
-v0.12.0 polishes what is there: `assist serve --open` replaces `assist ui` (autostart opens
-the dashboard); `assist listen` takes typed requests at a `>` prompt; `assist shell` keeps its
-prompt after job output; color codes are removed from program output; the phone app has a
-single send-or-mic button, an app icon, the id `com.wyserian.assist`, and sends wake-word
-requests to the computer too when **Send to <computer>** is on; `just android-release` builds
-a signed APK; the docs are one file per topic.
-
-Unreleased on `main` since v0.12.0:
+v0.13.0 simplifies the CLI (scripts that call the old command names need updating):
 
 - The CLI has 12 commands with singular names, grouped by what they act on: `assist job`
   (with `log`, `stop`, `pause`, `resume`), `assist node` (with `pair`, `remove`), `assist fact`,
