@@ -216,7 +216,7 @@ private fun Chat(model: Core) {
     }
 }
 
-/** Pairing with a computer: scan the code `assist pair` shows, or paste its text. */
+/** Pairing with a computer: scan the code `assist node pair` shows, or paste its text. */
 @Composable
 private fun LinkDialog(model: Core) {
     var code by rememberSaveable { mutableStateOf("") }
@@ -230,7 +230,7 @@ private fun LinkDialog(model: Core) {
         title = { Text("Link to computer") },
         text = {
             Column {
-                Text("On the computer run: assist pair. Then scan the code or paste its text.")
+                Text("On the computer run: assist node pair. Then scan the code or paste its text.")
                 if (scanning) {
                     QrScanner(Modifier.fillMaxWidth().height(260.dp).padding(top = 8.dp)) {
                         scanning = false

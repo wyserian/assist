@@ -173,7 +173,7 @@ log_cap_mb = 500
 | Key | Default | What |
 | --- | --- | --- |
 | `timeout` | `10m` | A job running longer is stopped (`timed_out`) |
-| `output_tail_kb` | `64` | Output kept for `assist log` and the dashboard |
+| `output_tail_kb` | `64` | Output kept for `assist job log` and the dashboard |
 | `retention_days` | `7` | Finished jobs and logs kept this long |
 | `log_cap_mb` | `500` | Job logs kept up to this size; the oldest go first |
 
@@ -415,7 +415,7 @@ expires = "2026-12-31"
 something is wrong: the file, the key and what was expected (for example an unknown field
 `timout` in `[jobs]`, or a saved pipe that names an unknown command).
 
-`assist explain <text>` shows how a sentence is understood with the current config.
+`assist run --explain <text>` shows how a sentence is understood with the current config.
 
 ## Phrases and replies
 
@@ -511,7 +511,7 @@ To remove a learned phrase, edit `phrases/user.toml` and restart.
 ### Testing a sentence
 
 ```sh
-assist explain fire up chrome
+assist run --explain fire up chrome
 ```
 
 Prints the command, the slots, the readback and the policy decision, without running
@@ -619,7 +619,7 @@ Each action declares capabilities. For each capability and trust level the table
   shell = { owner_remote = "deny" }
   "fs.write" = { local = "allow" }
   ```
-- `assist explain <text>` shows the decision for a sentence without running it.
+- `assist run --explain <text>` shows the decision for a sentence without running it.
 
 ### Confirmations
 
@@ -629,7 +629,7 @@ Each action declares capabilities. For each capability and trust level the table
 - A question expires after 60 seconds.
 - A conversation belongs to its client: another client cannot answer it, except you from the
   dashboard's Waiting tab.
-- By voice, a "yes" confirms only when it matches your voiceprint (`assist enroll`);
+- By voice, a "yes" confirms only when it matches your voiceprint (`assist listen --enroll`);
   otherwise it must be confirmed on screen.
 - A command the computer runs on the paired phone is confirmed on the computer; the phone
   does not ask again, and runs only its own phone commands.

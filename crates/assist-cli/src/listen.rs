@@ -3,7 +3,7 @@
 //! own thread; this task only talks to the daemon.
 //!
 //! Wake word, awake window and barge-in are `assist_voice::Attention`. With a voiceprint from
-//! `assist enroll`, each utterance is checked against it, and only the owner's "yes"
+//! `assist listen --enroll`, each utterance is checked against it, and only the owner's "yes"
 //! confirms.
 
 use std::path::{Path, PathBuf};
@@ -60,7 +60,9 @@ pub async fn run(paths: &Paths, device: Option<String>) -> Result<()> {
     };
     let hint = setup.wake.first().cloned().unwrap_or_default();
     if setup.owner.is_none() {
-        println!("No voiceprint: confirm calls and messages on screen, or run assist enroll.");
+        println!(
+            "No voiceprint: confirm calls and messages on screen, or run assist listen --enroll."
+        );
     }
     let mut client = Client::connect(paths.data(), true).await?;
     client.subscribe(&["notices"]).await?;

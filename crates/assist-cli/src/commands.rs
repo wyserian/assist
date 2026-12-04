@@ -201,20 +201,20 @@ pub async fn telegram(paths: &Paths, action: Option<&str>) -> Result<()> {
     Ok(())
 }
 
-/// Lists the paired devices, or removes one by name or key (`remove <device>`).
-pub async fn nodes(paths: &Paths, action: Option<&str>, target: Option<&str>) -> Result<()> {
+/// Lists the paired devices, or unpairs the one named `remove` (by name or key).
+pub async fn nodes(paths: &Paths, remove: Option<&str>) -> Result<()> {
     let mut client = Client::connect(paths.data(), false).await?;
     let nodes: Vec<NodeEntry> = client.call(rpc::NODES_LIST, ()).await?;
-    match (action, target) {
-        (None, _) => {
+    match remove {
+        None => {
             if nodes.is_empty() {
-                println!("No paired devices. Pair a phone with: assist pair");
+                println!("No paired devices. Pair a phone with: assist node pair");
             }
             for node in &nodes {
                 println!("{}", node_line(node));
             }
         }
-        (Some("remove"), Some(target)) => {
+        Some(target) => {
             let target = target.trim();
             let found: Vec<&NodeEntry> = nodes
                 .iter()
@@ -254,12 +254,11 @@ pub async fn nodes(paths: &Paths, action: Option<&str>, target: Option<&str>) ->
                 }
             );
         }
-        _ => bail!("use: assist nodes [remove <device>]"),
     }
     Ok(())
 }
 
-/// One paired device for `assist nodes`.
+/// One paired device for `assist node`.
 fn node_line(node: &NodeEntry) -> String {
     let state = if node.connected { "connected" } else { "away" };
     let mut line = format!("{:<20} {state}", printable(&node.name));
@@ -370,7 +369,6 @@ pub async fn log(paths: &Paths, id: u64) -> Result<()> {
     Ok(())
 }
 
-/// Shows what `text` would do, without doing it.
 /// Asks the daemon for a pairing code and shows it as a QR code and as text.
 pub async fn pair(paths: &Paths) -> Result<()> {
     let mut client = Client::connect(paths.data(), false).await?;
@@ -390,6 +388,7 @@ pub async fn pair(paths: &Paths) -> Result<()> {
     Ok(())
 }
 
+/// Shows what `text` would do, without doing it.
 pub async fn explain(paths: &Paths, text: &str) -> Result<()> {
     let mut client = Client::connect(paths.data(), false).await?;
     let explanation: Option<Explanation> = client

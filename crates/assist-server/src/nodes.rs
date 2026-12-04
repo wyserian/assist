@@ -1,6 +1,6 @@
 //! Paired devices over iroh (PLAN.md section 3.13). A paired device's connection runs through
 //! the same [`conn::run`] as the CLI, with remote-owner trust; an unknown key may only pair,
-//! with the one-time secret from `assist pair`, and is then disconnected.
+//! with the one-time secret from `assist node pair`, and is then disconnected.
 
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
@@ -130,7 +130,7 @@ fn pair(nodes: &Nodes, remote: &assist_net::EndpointId, text: &str) -> Envelope 
         _ => {
             return refuse(
                 &message,
-                "this device is not paired; run assist pair on the computer",
+                "this device is not paired; run assist node pair on the computer",
             )
         }
     };

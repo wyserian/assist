@@ -292,7 +292,7 @@ impl Assistant {
         self.wake_phrases.clone()
     }
 
-    /// Pairs with the computer whose code (`assist pair`) is `code`, as `device_name`;
+    /// Pairs with the computer whose code (`assist node pair`) is `code`, as `device_name`;
     /// returns the computer's name. Needs the network; waits up to half a minute.
     pub fn pair_with(&self, code: String, device_name: String) -> Result<String, AssistError> {
         self.runtime

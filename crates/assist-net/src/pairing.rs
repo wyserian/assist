@@ -1,5 +1,5 @@
 //! One-time pairing codes (PLAN.md section 3.13). The hub makes a code with its key and a
-//! fresh secret (`assist pair` shows it as a QR code); a new device connects to that key,
+//! fresh secret (`assist node pair` shows it as a QR code); a new device connects to that key,
 //! which iroh authenticates, and sends the secret. The secret works once and only for
 //! [`VALID`]; a newer code replaces an older one.
 

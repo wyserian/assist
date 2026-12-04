@@ -16,7 +16,7 @@ build  = { run = "cargo build", lane = "background" }
 
 # Saved pipes, run by name ("run errors"). retry runs a failed pipe again; on_error is a
 # pipe, or another saved pipe's name, to run when the last try failed; if runs it only when
-# a condition over facts holds (assist facts lists them), e.g. if = "node.charging".
+# a condition over facts holds (assist fact lists them), e.g. if = "node.charging".
 [pipes]
 errors = { run = "run build | filter error | save build-errors.txt", retry = 1 }
 
@@ -111,7 +111,7 @@ name = "Bee"
 address = "Prime"
 wake_word = ""          # "" for "hey Bee" / "okay Bee"; e.g. "bumblebee" if Bee wakes by mistake
 
-# Voice input. After assist enroll, a spoken "yes" confirms only when the voice is at least
+# Voice input. After assist listen --enroll, a spoken "yes" confirms only when the voice is at least
 # this close (0 to 1) to your voiceprint; raise it if others get through, lower it if you don't.
 [voice]
 speaker_threshold = 0.35

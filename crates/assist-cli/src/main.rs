@@ -50,47 +50,25 @@ enum Command {
     },
     /// Say something to the daemon and follow the jobs it starts, e.g. assist run open firefox.
     Run {
+        /// Show what the sentence would do, without doing it (before the text).
+        #[arg(long)]
+        explain: bool,
         /// What to say.
         #[arg(required = true, trailing_var_arg = true)]
         text: Vec<String>,
     },
-    /// List active and recent jobs.
-    Jobs,
+    /// List active and recent jobs, or show, stop, pause or resume one.
+    Job {
+        #[command(subcommand)]
+        action: Option<JobCommand>,
+    },
     /// Show device facts (battery, ...) for writing `if` conditions in [pipes].
-    Facts,
-    /// Stop a job by id, or every job with "all".
-    Stop {
-        /// Job id or "all".
-        target: String,
-    },
-    /// Pause a running job (its whole pipe); resume continues it.
-    Pause {
-        /// Job id.
-        id: String,
-    },
-    /// Resume a paused job.
-    Resume {
-        /// Job id.
-        id: String,
-    },
-    /// Show the last output of a job.
-    Log {
-        /// Job id.
-        id: u64,
-    },
-    /// Pair a phone: shows a code to scan in the Assist app (works once, for 5 minutes).
-    Pair,
+    Fact,
     /// Your own Telegram account: login (asks for the API id and hash from my.telegram.org,
     /// your number, the code and your password), logout or status (default).
     Telegram {
         /// `login`, `logout` or `status`.
         action: Option<String>,
-    },
-    /// Show what a sentence would do, without doing it.
-    Explain {
-        /// The sentence.
-        #[arg(required = true, trailing_var_arg = true)]
-        text: Vec<String>,
     },
     /// Autopilot goals: list, on, off, pause <goal> or resume <goal>.
     Autopilot {
@@ -99,12 +77,10 @@ enum Command {
         /// The goal for pause and resume.
         goal: Option<String>,
     },
-    /// List paired devices, or unpair one (`remove <device>`).
-    Nodes {
-        /// `remove`.
-        action: Option<String>,
-        /// The device's name or key.
-        target: Option<String>,
+    /// List paired devices, pair a phone or unpair a device.
+    Node {
+        #[command(subcommand)]
+        action: Option<NodeCommand>,
     },
     /// List what the assistant remembers, or forget a record (`forget <id>` or `forget all`).
     Memory {
@@ -134,16 +110,47 @@ enum Command {
         /// system default].
         #[arg(long)]
         device: Option<String>,
-    },
-    /// Record your voiceprint so a spoken "yes" can confirm calls and messages.
-    #[cfg(feature = "voice")]
-    Enroll {
-        /// Microphone whose name contains this text [default: as for listen].
+        /// Record your voiceprint instead, so a spoken "yes" can confirm calls and messages.
         #[arg(long)]
-        device: Option<String>,
-        /// Delete the voiceprint instead.
-        #[arg(long)]
+        enroll: bool,
+        /// With --enroll: delete the voiceprint.
+        #[arg(long, requires = "enroll")]
         forget: bool,
+    },
+}
+
+#[derive(Subcommand)]
+enum JobCommand {
+    /// Show the last output of a job.
+    Log {
+        /// Job id.
+        id: u64,
+    },
+    /// Stop a job by id, or every job with "all".
+    Stop {
+        /// Job id or "all".
+        target: String,
+    },
+    /// Pause a running job (its whole pipe); resume continues it.
+    Pause {
+        /// Job id.
+        id: String,
+    },
+    /// Resume a paused job.
+    Resume {
+        /// Job id.
+        id: String,
+    },
+}
+
+#[derive(Subcommand)]
+enum NodeCommand {
+    /// Pair a phone: shows a code to scan in the Assist app (works once, for 5 minutes).
+    Pair,
+    /// Unpair a device by name or key; asks first.
+    Remove {
+        /// The device's name or key.
+        device: String,
     },
 }
 
@@ -173,25 +180,39 @@ fn main() -> Result<ExitCode> {
     runtime.block_on(async {
         match cli.command {
             Command::Serve { open } => daemon::run(paths, open).await?,
-            Command::Run { text } => return commands::run(&paths, &text.join(" ")).await,
-            Command::Jobs => commands::jobs(&paths).await?,
-            Command::Facts => commands::facts(&paths).await?,
+            Command::Run {
+                explain: true,
+                text,
+            } => commands::explain(&paths, &text.join(" ")).await?,
+            Command::Run { text, .. } => return commands::run(&paths, &text.join(" ")).await,
+            Command::Job { action: None } => commands::jobs(&paths).await?,
+            Command::Job {
+                action: Some(JobCommand::Log { id }),
+            } => commands::log(&paths, id).await?,
+            Command::Job {
+                action: Some(JobCommand::Stop { target }),
+            } => commands::stop(&paths, &target).await?,
+            Command::Job {
+                action: Some(JobCommand::Pause { id }),
+            } => commands::hold(&paths, &id, true).await?,
+            Command::Job {
+                action: Some(JobCommand::Resume { id }),
+            } => commands::hold(&paths, &id, false).await?,
+            Command::Fact => commands::facts(&paths).await?,
             Command::Autopilot { action, goal } => {
                 commands::autopilot(&paths, action.as_deref(), goal).await?;
             }
-            Command::Nodes { action, target } => {
-                commands::nodes(&paths, action.as_deref(), target.as_deref()).await?;
-            }
+            Command::Node { action: None } => commands::nodes(&paths, None).await?,
+            Command::Node {
+                action: Some(NodeCommand::Pair),
+            } => commands::pair(&paths).await?,
+            Command::Node {
+                action: Some(NodeCommand::Remove { device }),
+            } => commands::nodes(&paths, Some(&device)).await?,
             Command::Memory { action, target } => {
                 commands::memory(&paths, action.as_deref(), target.as_deref()).await?;
             }
-            Command::Pause { id } => commands::hold(&paths, &id, true).await?,
-            Command::Resume { id } => commands::hold(&paths, &id, false).await?,
-            Command::Stop { target } => commands::stop(&paths, &target).await?,
-            Command::Log { id } => commands::log(&paths, id).await?,
-            Command::Pair => commands::pair(&paths).await?,
             Command::Telegram { action } => commands::telegram(&paths, action.as_deref()).await?,
-            Command::Explain { text } => commands::explain(&paths, &text.join(" ")).await?,
             Command::Secret(SecretCommand::List) => commands::secret_list(&paths).await?,
             Command::Secret(SecretCommand::Set { name }) => {
                 commands::secret_set(&paths, &name).await?;
@@ -202,9 +223,13 @@ fn main() -> Result<ExitCode> {
             Command::Shell => repl::run(paths).await?,
             Command::InstallAutostart { remove } => autostart::run(&paths, remove)?,
             #[cfg(feature = "voice")]
-            Command::Listen { device } => listen::run(&paths, device).await?,
+            Command::Listen {
+                device,
+                enroll: true,
+                forget,
+            } => enroll::run(&paths, device, forget).await?,
             #[cfg(feature = "voice")]
-            Command::Enroll { device, forget } => enroll::run(&paths, device, forget).await?,
+            Command::Listen { device, .. } => listen::run(&paths, device).await?,
         }
         Ok(ExitCode::SUCCESS)
     })

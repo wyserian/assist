@@ -26,7 +26,7 @@ phone, see [Android app](phone.md#android-app).
 | `curl` | Voice model downloads, waking the phone | Included in Windows 10+ and most Linux systems |
 | `ffmpeg` | `record`, and `transcribe` of non-WAV files | Optional |
 | speech-dispatcher (`spd-say`) | Spoken replies on Linux | Optional; Windows uses its built-in voice |
-| A microphone | `assist listen`, `assist enroll` | Optional |
+| A microphone | `assist listen` | Optional |
 
 ### Install from source
 
@@ -118,7 +118,7 @@ The data directory holds (all readable by your user only):
 | `autopilot.json` | Autopilot state |
 | `secrets.json` | Secret names and metadata (never the values) |
 | `models/` | Voice models, after you agree to download them |
-| `voiceprint.txt` | Your voiceprint, after `assist enroll` |
+| `voiceprint.txt` | Your voiceprint, after `assist listen --enroll` |
 | `node.key` | This device's network key, for pairing |
 | `peers.json` | Paired devices |
 | `telegram.session` | Your Telegram login, after `assist telegram login` |
@@ -151,7 +151,7 @@ Then delete the config and data directories above if you want your data gone too
 ## CLI reference
 
 `assist` is one program with subcommands. Most of them talk to the running daemon
-(`assist serve`); `shell` and `install-autostart` work without it.
+(`assist serve`); `shell`, `install-autostart` and `listen --enroll` work without it.
 
 ```text
 assist [--config <file>] [--data-dir <dir>] <command> [args]
@@ -163,7 +163,7 @@ assist [--config <file>] [--data-dir <dir>] <command> [args]
 | --- | --- | --- |
 | `--config <file>` | `config.toml` in the user config directory | The config file to use |
 | `--data-dir <dir>` | The user data directory | Where the token, job history, audit log and models live |
-| `--help` | | Help for `assist` or for one command (`assist pair --help`) |
+| `--help` | | Help for `assist` or for one command (`assist node --help`) |
 | `--version` | | The version |
 
 Directories per OS are listed in [Install](#where-assist-keeps-its-files). A
@@ -175,24 +175,18 @@ daemon and the commands that talk to it must use the same `--data-dir`.
 | --- | --- | --- |
 | [`serve`](#serve) | | Run the daemon |
 | [`shell`](#shell) | | Interactive shell with the core in-process |
-| [`run <text>`](#run) | yes | Say something and follow the jobs it starts |
-| [`explain <text>`](#explain) | yes | Show what a sentence would do, without doing it |
-| [`jobs`](#jobs) | yes | List active and recent jobs |
-| [`log <id>`](#log) | yes | Show the last output of a job |
-| [`stop <id\|all>`](#stop) | yes | Stop a job, or every job |
-| [`pause <id>`](#pause-and-resume) / [`resume <id>`](#pause-and-resume) | yes | Pause or resume a running job |
-| [`facts`](#facts) | yes | Show device facts for conditions |
+| [`run <text>`](#run) | yes | Say something and follow the jobs it starts; `--explain` only shows what it would do |
+| [`job`](#job) | yes | List jobs; `log`, `stop`, `pause` or `resume` one |
+| [`fact`](#fact) | yes | Show device facts for conditions |
 | [`memory`](#memory) | yes | List or forget remembered notes |
 | [`autopilot`](#autopilot) | yes | List, switch or pause autopilot goals |
 | [`secret`](#secret) | yes | List, set or delete secrets |
-| [`pair`](#pair) | yes | Show a code to pair a phone |
-| [`nodes`](#nodes) | yes | List paired devices, or unpair one |
+| [`node`](#node) | yes | List paired devices; `pair` a phone or `remove` one |
 | [`telegram`](#telegram) | yes | Log your own Telegram account in or out |
-| [`listen`](#listen) | yes | Talk to the daemon by voice |
-| [`enroll`](#enroll) | | Record your voiceprint |
+| [`listen`](#listen) | yes | Talk to the daemon by voice; `--enroll` records your voiceprint |
 | [`install-autostart`](#install-autostart) | | Start the daemon at login |
 
-`listen` and `enroll` exist only in builds with the `voice` feature (the default).
+`listen` exists only in builds with the `voice` feature (the default).
 
 When a command needs the daemon and none runs, it says:
 `No daemon running. Start it with: assist serve`.
@@ -267,16 +261,11 @@ assist run "ocr screen | filter error | save errors.txt"
 
 The exit code is 0 when every job finished well, 1 otherwise, so it works in scripts.
 
-### explain
-
-```sh
-assist explain <text...>
-```
-
-Shows how a sentence is understood and what the policy would decide, without running it:
+`--explain` (before the text) shows how a sentence is understood and what the policy would
+decide, without running it:
 
 ```text
-$ assist explain text priye saying hello
+$ assist run --explain text priye saying hello
 command:  send_sms
   contact = Priye
   text = hello
@@ -287,47 +276,28 @@ decision: confirm
 `No command matches that.` means no phrase matched; teach one in the dashboard (see
 [Phrases and replies](reference.md#phrases-and-replies)).
 
-### jobs
+### job
 
 ```sh
-assist jobs
+assist job                  # list active and recent jobs
+assist job log <id>         # the last output of a job
+assist job stop <id>        # stop one job (and its whole process tree)
+assist job stop all         # stop every job
+assist job pause <id>
+assist job resume <id>
 ```
 
-Lists active and recent jobs with id, state and title. States: `queued`, `running`, `paused`,
-`done`, `failed`, `cancelled`, `timed_out`, `interrupted` (the daemon stopped while it ran).
+The list shows id, state and title. States: `queued`, `running`, `paused`, `done`, `failed`,
+`cancelled`, `timed_out`, `interrupted` (the daemon stopped while it ran).
 
-### log
+`log` prints up to `[jobs] output_tail_kb`; the full output is in `jobs/<id>.log` in the data
+directory. `pause` suspends a running job, all of its pipe and its processes (SIGSTOP on
+Linux, `NtSuspendProcess` on Windows), and `resume` continues it.
 
-```sh
-assist log <id>
-```
-
-The last output of job `<id>` (up to `[jobs] output_tail_kb`). The full output is in
-`jobs/<id>.log` in the data directory.
-
-### stop
+### fact
 
 ```sh
-assist stop <id>
-assist stop all
-```
-
-Stops one job (and its whole process tree), or every job.
-
-### pause and resume
-
-```sh
-assist pause <id>
-assist resume <id>
-```
-
-Pauses a running job, all of its pipe and its processes, and continues it later. Pausing
-suspends the processes (SIGSTOP on Linux, `NtSuspendProcess` on Windows).
-
-### facts
-
-```sh
-assist facts
+assist fact
 ```
 
 Prints the device facts, `name = value`, that conditions can use:
@@ -385,26 +355,23 @@ assist secret set github_token            # then type or paste the value and pre
 cat token.txt | assist secret set github_token
 ```
 
-### pair
+### node
 
 ```sh
-assist pair
+assist node                    # list paired devices
+assist node pair               # show a code to pair a phone
+assist node remove <device>    # unpair one, by name or key; asks first
 ```
 
-Shows a QR code and its text (`assist-pair:...`) for the Assist phone app. The code works
-once, for 5 minutes. Only a CLI connection (with the token) can make codes. See
+The list shows each device: connected or away, whether it can be woken by push, requests
+running on it or waiting for it, what it can do and its key.
+
+`pair` shows a QR code and its text (`assist-pair:...`) for the Assist phone app. The code
+works once, for 5 minutes. Only a CLI connection (with the token) can make codes. See
 [Devices](phone.md#devices-computer-and-phone-together).
 
-### nodes
-
-```sh
-assist nodes                    # list paired devices
-assist nodes remove <device>    # unpair one, by name or key; asks first
-```
-
-For each device: connected or away, whether it can be woken by push, requests running on it
-or waiting for it, what it can do and its key. Removing drops its connection at once; it must
-pair again to connect. See [Devices](phone.md#seeing-your-devices).
+`remove` drops the device's connection at once; it must pair again to connect. See
+[Devices](phone.md#seeing-your-devices).
 
 ### telegram
 
@@ -423,6 +390,8 @@ telegram messages" work. Only the CLI can log in or out. See
 ```sh
 assist listen
 assist listen --device "USB"
+assist listen --enroll             # record your voiceprint
+assist listen --enroll --forget    # delete it
 ```
 
 Talks to the daemon by voice and speaks its replies; its `>` prompt takes typed requests too. The first time it asks before
@@ -438,19 +407,10 @@ request, follow-ups within `[voice] awake` (default 60 s) need no wake phrase.
 | Option | What |
 | --- | --- |
 | `--device <text>` | Use the microphone whose name contains `<text>`. Default: a connected headset, else the system default |
+| `--enroll` | Record your voiceprint instead, so a spoken "yes" from you can confirm calls and texts. Without one, risky voice requests are confirmed on screen. Needs no daemon |
+| `--enroll --forget` | Delete the voiceprint |
 
 See [Voice](#voice).
-
-### enroll
-
-```sh
-assist enroll
-assist enroll --device "USB"
-assist enroll --forget
-```
-
-Records your voiceprint so that a spoken "yes" from you can confirm calls and texts. Without
-one, risky voice requests are confirmed on screen. `--forget` deletes the voiceprint.
 
 ### install-autostart
 
@@ -817,7 +777,7 @@ app.focused == 'code.exe' or user.idle > 600
 - Values: fact names, numbers, `'text'` in single quotes, `true`, `false`. A fact alone
   means "is true".
 - A fact that is not set makes its comparison false.
-- Facts on this device: `assist facts` (see [CLI reference](#facts)).
+- Facts on this device: `assist fact` (see [CLI reference](#fact)).
 
 For proactive rules, a notification that arrives sets `notification.app`,
 `notification.title` (usually the sender) and `notification.text`, for example
@@ -1087,8 +1047,8 @@ The printed `[voice 0.52]` is how close the voice was to your voiceprint.
 ### Voiceprint
 
 ```sh
-assist enroll              # record it: read the sentences it shows
-assist enroll --forget     # delete it
+assist listen --enroll             # record it: read the sentences it shows
+assist listen --enroll --forget    # delete it
 ```
 
 The voiceprint is stored in the data directory (`voiceprint.txt`), readable by your user
@@ -1184,7 +1144,7 @@ secret. Values can be written but never read back.
 #### Commands
 
 - **Explain:** type a sentence to see the command, slots, readback and policy decision, as
-  `assist explain` does.
+  `assist run --explain` does.
 - **Not understood recently:** sentences that matched nothing, how often they were said, and
   a place to pick the command they meant and the phrase to learn (**Add phrase**), or
   **Dismiss** it. Adding writes to

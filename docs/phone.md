@@ -183,7 +183,7 @@ Then close and reopen the app. Useful sections: `[persona]`, `[voice]`, `[contac
 
 ### Linking to the computer
 
-1. On the computer: `assist serve`, then in another terminal `assist pair`.
+1. On the computer: `assist serve`, then in another terminal `assist node pair`.
 2. In the app: **Link to computer**, then **Scan** the code (or paste its text, which starts
    with `assist-pair:`) and tap **Link**.
 3. The app says "Linked to <computer>". **Send to <computer>** is switched on.
@@ -202,11 +202,11 @@ Details and limits: [Devices](#devices-computer-and-phone-together).
 | Problem | Try |
 | --- | --- |
 | "Allow contacts so I can call and text people by name." | Allow contacts in the app's Android settings |
-| A contact is not found | Check the name in the address book; `assist explain call <name>` on the computer shows the match |
+| A contact is not found | Check the name in the address book; `assist run --explain call <name>` on the computer shows the match |
 | "Turn on Assist in Accessibility settings, then ask again." | Settings, Accessibility, Assist, on |
 | It did not hear me | Check the microphone permission; speak once the button shows **Stop** |
 | "The computer is not reachable; is assist serve running?" | Start `assist serve`; check that both devices are online |
-| "Not linked: the pairing code is wrong or expired; make a new one" | Codes work once, for 5 minutes: run `assist pair` again |
+| "Not linked: the pairing code is wrong or expired; make a new one" | Codes work once, for 5 minutes: run `assist node pair` again |
 
 ## Devices: computer and phone together
 
@@ -230,7 +230,7 @@ computer.
 
 1. On the computer, with `assist serve` running:
    ```sh
-   assist pair
+   assist node pair
    ```
    It shows a QR code and the same code as text:
    ```text
@@ -241,7 +241,7 @@ computer.
 3. The computer prints `Paired <phone name>.`; the phone shows `Linked to <computer>.`.
 
 The code holds the computer's key and a one-time secret. It works once, for 5 minutes; a new
-`assist pair` replaces the old code. Pairing again from the same phone just renames it. Up
+`assist node pair` replaces the old code. Pairing again from the same phone just renames it. Up
 to 32 devices can be paired.
 
 Only a token client (the CLI on the computer) can make pairing codes, so a paired phone
@@ -330,7 +330,7 @@ to the phone, as they do when typed on the computer.
 ### Seeing your devices
 
 ```sh
-assist nodes
+assist node
 ```
 
 ```text
@@ -346,9 +346,9 @@ paired and when it was last seen.
 ### Removing a device
 
 ```sh
-assist nodes remove CPH2569      # by name or key; asks first
+assist node remove CPH2569      # by name or key; asks first
 ```
 
 Or **Remove** in the Nodes tab. The device is unpaired at once and its connection dropped;
-requests waiting for it fail. To use it again it must pair again with `assist pair`. On the
+requests waiting for it fail. To use it again it must pair again with `assist node pair`. On the
 phone, clear the app's storage (or reinstall it) to forget the computer as well.

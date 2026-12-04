@@ -231,7 +231,7 @@ enum JobState { Queued, Running, Paused, Done, Failed, Cancelled, TimedOut, Inte
 - **Stop** kills the whole process tree (Job Objects on Windows, process groups on Linux).
 - **Pause:** queued → held; external process → SIGSTOP/SIGCONT (Linux), `NtSuspendProcess`
   (Windows, best effort); built-in → cooperative checkpoint. Actions declare `pausable`.
-  Built (Phase 3): `assist pause|resume <id>`, rpc `jobs.pause|resume`, dashboard buttons.
+  Built (Phase 3): `assist job pause|resume <id>`, rpc `jobs.pause|resume`, dashboard buttons.
   Actions that start processes report them (`Chunk::Process`); pausing suspends every
   process in the job's tree (sysinfo walks it) and holds the whole pipe; the timeout clock
   stops while paused; a job that runs no process cannot be paused (no cooperative
@@ -283,7 +283,7 @@ publish selected facts to the hub. (Built in Phase 3 together with its first con
 
 - Store: `Facts` in core, values number / bool / text, bounded (256 facts, 256-byte text),
   not stored on disk. Sources live in `assist-actions` (feature `facts`); the daemon samples
-  them every 30 s off the async runtime. `assist facts` (rpc `facts.list`) shows them.
+  them every 30 s off the async runtime. `assist fact` (rpc `facts.list`) shows them.
 - Desktop sources so far: `node.battery`, `node.charging` (plugged in) from WinRT
   `PowerManager` on Windows and `/sys/class/power_supply` on Linux; on Windows also
   `app.focused` (foreground app's file name, e.g. `Code.exe`) and `user.idle` (seconds since
@@ -388,7 +388,7 @@ Same embedded web UI as the chat, as tabs:
 - **Settings:** sources, `risky`, lanes, timeouts; written with `toml_edit` (comments kept);
   live reload with validation errors.
 - **Commands:** all commands and phrases, a test box (match, slots, policy decision — "explain"
-  mode, also `assist explain "<text>"`), and suggested phrases from misses.
+  mode, also `assist run --explain "<text>"`), and suggested phrases from misses.
 - **Audit:** filterable audit log.
 - **Memory:** every remembered record with its source; edit, delete, export, forget all.
 - **Proactive:** active rules, last fired, mute / quiet hours.
@@ -801,7 +801,8 @@ slots = { contact = "mom" }
 - `assist serve`: loads config + models once; starts WebSocket server, chat UI, dashboard, voice,
   MCP.
 - `assist run "open firefox"`: one utterance, stream reply, exit. `assist shell`: REPL.
-- `assist jobs | stop | pause | explain | secret | ui | listen`.
+- `assist job [log|stop|pause|resume] | fact | node [pair|remove] | memory | autopilot | secret |`
+  `telegram | listen [--enroll]`; `serve --open` opens the dashboard. Command names are singular.
 - Chat = shell: `$` input runs in bash / `pwsh -NoProfile -NonInteractive`; cwd persists per
   conversation; output streams live. Unmatched input → "run as shell command?".
 - v1 runs non-interactive commands only; PTY + xterm.js later.
@@ -1120,6 +1121,7 @@ clipboard sync / send file, more languages + offline translation.
 | 2026-12-04 | "Send to <computer>" on the phone sends every request there, wake-word requests and their Yes/No included; nothing runs on the phone while it is on (owner's choice). Android application id `com.wyserian.assist` |
 | 2026-12-04 | `assist ui` removed: `assist serve --open` opens the dashboard signed in (only that when a daemon already runs), and the login entry from `install-autostart` runs `serve --open` (owner's choice) |
 | 2026-12-04 | Release 0.12.0: polish between phases (serve --open, prompts in listen and shell, plain program output, the phone's single send-or-mic button, app icon and id, signed release APK, docs one file per topic, unused code removed); patch updates incl. iroh 1.6 and jiff 1.1; CI pin taiki-e/install-action v2.90.12. rustls 0.23.48 deprecates its ring provider (no post-quantum key exchange); ring stays, as iroh's and for Android builds, until aws-lc-rs cross-builds cleanly. Phase 9 hardware still waits for boards |
+| 2026-12-05 | CLI merged by object, names singular: `assist job` (list, `log`, `stop`, `pause`, `resume`), `assist node` (list, `pair`, `remove`), `assist fact`, `run --explain` replaces `explain`, `listen --enroll` replaces `enroll`. 18 commands become 12; the old names are gone (breaking) |
 | 2026-11-23 | Jarvis layer (§3.17): persona, local memory, proactive engine, conversation mode, barge-in, room mics; spread over Phases 2, 3, 7, 9 |
 | 2026-11-23 | Name: project `assist` (crates `assist-*`, binary `assist`). Persona name, wake word and owner address are config only (`[persona]`, defaults "Bee" / "Prime", wake fallback "bumblebee"); nothing persona-specific in code |
 | 2026-11-23 | Autopilot mode (§3.18): opt-in standing goals with allowlists, path scopes, budgets, expiry and an `autopilot` policy column; rules in Phase 3, LLM planning in Phase 7 |

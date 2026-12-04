@@ -106,7 +106,7 @@ Windows, `~/.config/assist` on Linux). Start from
    adb install -r android/app/build/outputs/apk/debug/app-debug.apk
    ```
 2. Open Assist and allow contacts. Type, or tap the mic and say what you want.
-3. To link it with the computer, run `assist pair` there and scan the code in the app with
+3. To link it with the computer, run `assist node pair` there and scan the code in the app with
    **Link to computer**.
 4. Optional: install the **ntfy** app so the computer can wake the phone while Assist is
    closed.
@@ -126,7 +126,7 @@ Windows, `~/.config/assist` on Linux). Start from
 | `rename IMG_ to trip_ in ~/Pictures` | Previews every change, asks, renames; `undo` reverses it |
 | `remember the spare key is in the drawer` | Stores a note; `where is the spare key` finds it |
 | `ocr screen \| filter error \| count` | A pipe of three stages |
-| `assist stop all` | Stops every job (also the STOP ALL button, or `stop all` in the shell) |
+| `assist job stop all` | Stops every job (also the STOP ALL button, or `stop all` in the shell) |
 
 The full list is in [Commands](docs/guide.md#commands).
 

@@ -78,16 +78,16 @@ fn client_commands_talk_to_the_daemon() {
         assert!(text.contains(expected), "missing {expected:?} in:\n{text}");
     }
 
-    let (_, text) = run(&daemon, &["jobs"]);
+    let (_, text) = run(&daemon, &["job"]);
     assert!(text.contains("#1    done"), "{text}");
 
-    let (_, text) = run(&daemon, &["log", "1"]);
+    let (_, text) = run(&daemon, &["job", "log", "1"]);
     assert!(text.contains("hi"), "{text}");
 
-    let (_, text) = run(&daemon, &["stop", "99"]);
+    let (_, text) = run(&daemon, &["job", "stop", "99"]);
     assert!(text.contains("No running job #99."), "{text}");
 
-    let (_, text) = run(&daemon, &["explain", "$ ls"]);
+    let (_, text) = run(&daemon, &["run", "--explain", "$ ls"]);
     assert!(text.contains("decision: allow"), "{text}");
 
     let (output, text) = run(&daemon, &["run", "$ exit 3"]);
@@ -104,7 +104,7 @@ fn clients_say_when_no_daemon_runs() {
     let dir = std::env::temp_dir().join(format!("assist-cli-nodaemon-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let output = assist(&dir, &["jobs"]).output().unwrap();
+    let output = assist(&dir, &["job"]).output().unwrap();
     assert!(!output.status.success());
     let text = String::from_utf8_lossy(&output.stderr);
     assert!(text.contains("No daemon running"), "{text}");

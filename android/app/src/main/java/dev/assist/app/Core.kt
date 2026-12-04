@@ -223,7 +223,7 @@ class Core(private val app: Application) {
         if (permission == MIC) afterMic?.takeIf { granted }?.invoke()
     }
 
-    /** Pairs with the computer whose code (`assist pair`) is [code]. */
+    /** Pairs with the computer whose code (`assist node pair`) is [code]. */
     fun pair(code: String) {
         val core = assistant ?: return
         linking = false

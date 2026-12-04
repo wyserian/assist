@@ -416,7 +416,7 @@ run = "backup"
 on = "mqtt.alarm.state == 'armed_away'"
 ```
 
-`assist facts` lists the current values.
+`assist fact` lists the current values.
 
 ### Topics
 

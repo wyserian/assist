@@ -1,6 +1,6 @@
-//! `assist enroll`: records the owner's voiceprint, so a spoken "yes" can confirm risky
-//! commands (PLAN.md section 3.4). The voiceprint is biometric data: it stays in the data
-//! directory, readable by this user only.
+//! `assist listen --enroll`: records the owner's voiceprint, so a spoken "yes" can confirm
+//! risky commands (PLAN.md section 3.4). The voiceprint is biometric data: it stays in the
+//! data directory, readable by this user only.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -42,7 +42,10 @@ pub fn load(data: &Path) -> Result<Option<Voiceprint>> {
     };
     match Voiceprint::from_text(&text) {
         Some(print) => Ok(Some(print)),
-        None => bail!("{} is damaged; run assist enroll again", path.display()),
+        None => bail!(
+            "{} is damaged; run assist listen --enroll again",
+            path.display()
+        ),
     }
 }
 
@@ -67,7 +70,7 @@ pub async fn run(paths: &Paths, device: Option<String>, forget: bool) -> Result<
         tokio::task::spawn_blocking(move || record(&models, device.as_deref(), &name)).await??;
     private_fs::write_atomic(&path, print.to_text().as_bytes())
         .with_context(|| format!("cannot write {}", path.display()))?;
-    println!("Voiceprint saved. A spoken \"yes\" from you now confirms; assist enroll --forget deletes it.");
+    println!("Voiceprint saved. A spoken \"yes\" from you now confirms; assist listen --enroll --forget deletes it.");
     Ok(())
 }
 

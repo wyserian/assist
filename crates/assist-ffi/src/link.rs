@@ -1,5 +1,5 @@
 //! The phone's link to its computer (PLAN.md section 3.13): pairing with the code from
-//! `assist pair`, then a connection kept open while the app runs. Over it the phone talks to
+//! `assist node pair`, then a connection kept open while the app runs. Over it the phone talks to
 //! the computer's assistant as its owner, and runs the phone commands the owner confirmed on
 //! the computer ("text mom" said to the computer). The computer checks the phone's key on
 //! every connection; the phone checks the computer's.
