@@ -135,6 +135,7 @@ The full list is in [Commands](docs/guide.md#commands).
 | File | Covers |
 | --- | --- |
 | [docs/README.md](docs/README.md) | Index of the documentation, with a topic finder and the words used |
+| [The map](docs/mindmap.md) | How assist works on one page: the request flow and every command, phrase and feature |
 | [Using assist](docs/guide.md) | [Install](docs/guide.md#install), [CLI](docs/guide.md#cli-reference), [commands](docs/guide.md#commands), [pipes and automation](docs/guide.md#pipes-and-automation), [voice](docs/guide.md#voice), [dashboard](docs/guide.md#dashboard) |
 | [Phone and devices](docs/phone.md) | [Android app](docs/phone.md#android-app), [pairing and phone commands from the computer](docs/phone.md#devices-computer-and-phone-together) |
 | [Integrations](docs/integrations.md) | [AI](docs/integrations.md#ai-optional), [MCP plugins](docs/integrations.md#plugins-mcp), [Telegram](docs/integrations.md#telegram), [Home Assistant](docs/integrations.md#mqtt-and-home-assistant) |

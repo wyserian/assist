@@ -3,10 +3,12 @@
 The user and developer guide for assist 0.12.0. The project overview is in the
 [README](../README.md); the design and its reasons are in [PLAN.md](../PLAN.md).
 
-The documentation is five files, one per topic. Each starts with its own contents list.
+The documentation is five files, one per topic, plus a one-page map of everything. Each
+starts with its own contents list.
 
 | File | Covers |
 | --- | --- |
+| [The map](mindmap.md) | How assist works on one page: the request flow and every command, phrase and feature, linked to the details |
 | [Using assist](guide.md) | Installing, the CLI, everything you can say, pipes and automation, voice, the dashboard |
 | [Phone and devices](phone.md) | The Android app, pairing it with the computer, phone commands from the computer |
 | [Integrations](integrations.md) | The optional AI model, MCP plugins, Telegram, MQTT and Home Assistant |
@@ -17,6 +19,7 @@ The documentation is five files, one per topic. Each starts with its own content
 
 | Read | To |
 | --- | --- |
+| [The map](mindmap.md) | See how it all fits together before reading the details |
 | [Install](guide.md#install) | Install assist on the computer, start it at login, find its files, update it |
 | [CLI reference](guide.md#cli-reference) | Look up any `assist` command, its options and the interactive shell |
 | [Commands](guide.md#commands) | See everything you can say or type, with examples and what asks first |
