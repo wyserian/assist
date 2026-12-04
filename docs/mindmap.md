@@ -4,6 +4,10 @@ One page that shows the whole of assist: how a request flows, every CLI command 
 subcommand, every phrase command, pipes, automation, voice, the phone, integrations, the
 dashboard, security and files. Each branch links to the page that explains it in full.
 
+The same map is also interactive, with collapsible branches and a filter box:
+[mindmap.html](mindmap.html). Open it in a browser from your clone (GitHub shows its source
+instead of the page).
+
 ## Contents
 
 - [The flow of a request](#the-flow-of-a-request)

@@ -8,7 +8,7 @@ starts with its own contents list.
 
 | File | Covers |
 | --- | --- |
-| [The map](mindmap.md) | How assist works on one page: the request flow and every command, phrase and feature, linked to the details |
+| [The map](mindmap.md) | How assist works on one page: the request flow and every command, phrase and feature, linked to the details. Interactive and searchable: [mindmap.html](mindmap.html), opened in a browser |
 | [Using assist](guide.md) | Installing, the CLI, everything you can say, pipes and automation, voice, the dashboard |
 | [Phone and devices](phone.md) | The Android app, pairing it with the computer, phone commands from the computer |
 | [Integrations](integrations.md) | The optional AI model, MCP plugins, Telegram, MQTT and Home Assistant |
