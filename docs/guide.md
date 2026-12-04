@@ -552,6 +552,7 @@ background lane.
 | `screenshot` | `(take\|grab\|capture) (a)? (screenshot\|screen shot\|screen grab)`, `screenshot (please)?` | `take a screenshot`, `screenshot` | no |
 | `ocr` | `(read\|scan) (the)? (text on)? (the)? screen`, `what does the screen say` | `read the screen`, `ocr screen`, `ocr shot.png` | no |
 | `record` | `(start)? (record\|recording) .spec.` | `record screen`, `record audio for 2 min to talk.mka`, `record screen for 30s to demo.mkv` | voice: yes |
+| `stop_recording` | `(stop\|end\|finish) (the)? (recording\|recorder)`, `stop recording (the)? (screen\|audio)` | `stop recording`, `end the recording` | no |
 | `transcribe` | `transcribe <file>` | `transcribe talk.mka` | no |
 
 - `screenshot [file]` saves a PNG and prints where. On the phone it goes to the gallery,
@@ -559,8 +560,12 @@ background lane.
 - `ocr [screen | image file]` prints the text it reads, with the Windows OCR on Windows. The
   phone reads its screen only (with `ocrs`). Linux desktop OCR is not available yet.
 - `record screen|audio [for <length>] [to <file>]`: lengths like `30s`, `30 seconds`,
-  `2 min`, `1 hour`, at most 4 hours. Without `for` it records until you stop the job. Needs
-  `ffmpeg` on the computer.
+  `2 min`, `1 hour`, at most 4 hours. Without `for` it records until you say "stop recording"
+  (or stop the job), and at most for `[jobs] timeout` (10 minutes by default); a longer `for`
+  needs a longer timeout. Needs `ffmpeg` on the computer.
+- `stop recording` ends every recording on the computer; the job ends as done. However a
+  recording ends (this, stopping its job, its timeout), ffmpeg gets a few seconds to finish
+  the file, so it stays playable. On the phone, use Stop in the recording notification.
 - `transcribe <file>` writes the speech in an audio file as text, one line per sentence,
   with the same offline model as `assist listen`. WAV is read directly; other formats go
   through ffmpeg.
@@ -689,6 +694,7 @@ These work as stages after `|` (see [Pipes and automation](#pipes)):
 | set_volume, lock | | | yes | yes |
 | screenshot, ocr | yes | screenshot needs xcap libraries | yes | |
 | record | yes (ffmpeg) | yes (ffmpeg) | yes | |
+| stop_recording | yes | yes | | |
 | transcribe | yes | yes | | |
 | rename, undo | yes | yes | | |
 | build_project, test_project, lint_project | yes | yes | | |

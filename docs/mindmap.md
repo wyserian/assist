@@ -230,6 +230,7 @@ Details: [Commands](guide.md#commands), [Phrases and replies](reference.md#phras
   - `screenshot`: "take a screenshot"
   - `ocr`: "read the screen"
   - `record`: "record screen for 30s to demo.mkv"
+  - `stop_recording`: "stop recording" (the file is kept)
 - **Memory**
   - `remember`: "remember the spare key is in the drawer"
   - `recall`: "where is the spare key", "what's the wifi password"

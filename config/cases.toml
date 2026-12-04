@@ -316,3 +316,19 @@ command = "send_sms"
 [[case]]
 text = "search"
 command = "search"
+
+[[case]]
+text = "stop recording"
+command = "stop_recording"
+
+[[case]]
+text = "stop the recording"
+command = "stop_recording"
+
+[[case]]
+text = "end the recording"
+command = "stop_recording"
+
+[[case]]
+text = "stop recording the screen"
+command = "stop_recording"

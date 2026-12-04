@@ -595,7 +595,7 @@ Each action declares capabilities. For each capability and trust level the table
 
 | Capability | Used by | local | owner_remote | voice | untrusted | autopilot |
 | --- | --- | --- | --- | --- | --- | --- |
-| `read` | search, ocr, screenshot, recall | allow | allow | allow | confirm | allow |
+| `read` | search, ocr, screenshot, recall, stop recording | allow | allow | allow | confirm | allow |
 | `apps` | open and close apps | allow | allow | allow | confirm | allow |
 | `media` | volume, lock | allow | allow | allow | confirm | allow |
 | `shell` | `$ cmd`, scripts | confirm (typed `$ cmd`: allow) | confirm | deny | confirm | deny |

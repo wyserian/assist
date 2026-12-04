@@ -51,7 +51,7 @@ directories.workspace = true
 sysinfo = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
-tokio = { workspace = true, optional = true, features = ["fs", "io-util", "macros", "process", "rt"] }
+tokio = { workspace = true, optional = true, features = ["fs", "io-util", "macros", "process", "rt", "sync", "time"] }
 toml = { workspace = true, optional = true }
 
 [target.'cfg(windows)'.dependencies]

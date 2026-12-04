@@ -13,6 +13,12 @@ slots = { spec = "text" }
 reply = "Recording."
 phrases = ["(start)? (record|recording) .spec."]
 
+[stop_recording]
+phrases = [
+    "(stop|end|finish) (the)? (recording|recorder)",
+    "stop recording (the)? (screen|audio)",
+]
+
 [ocr]
 reply = "Reading the text."
 phrases = [
