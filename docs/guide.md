@@ -400,7 +400,7 @@ request, follow-ups within `[voice] awake` (default 60 s) need no wake phrase.
 
 | Key | What |
 | --- | --- |
-| A typed line, then Enter | Runs it like `assist run` (keyboard trust, not spoken) |
+| A typed line, then Enter | Runs it like `assist run` (keyboard trust, not spoken) and prints its output |
 | Enter alone | Pause or resume the microphone |
 | Ctrl+C | Quit |
 

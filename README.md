@@ -14,7 +14,8 @@ Sending.
 > run build | filter error | save build-errors.txt
 ```
 
-Version 0.12.0. Pre-release: the desktop, the phone app, the link between them, messaging,
+Version 0.12.0, plus the unreleased changes on `main` listed under [Status](#status).
+Pre-release: the desktop, the phone app, the link between them, messaging,
 plugins, optional AI, dev tools and Home Assistant work; see [Status](#status) for what comes
 next.
 
@@ -122,7 +123,7 @@ Windows, `~/.config/assist` on Linux). Start from
 | `call mom` / `text mom saying hi` | Calls or texts, after asking; from the computer it runs on the paired phone |
 | `set volume to 30` | Sets the volume |
 | `take a screenshot` / `read the screen` | Saves a screenshot / reads the text on screen |
-| `record screen for 30s to demo.mkv` | Records the screen (needs ffmpeg on the computer) |
+| `record screen` / `stop recording` | Records the screen until you stop it, then saves the file (needs ffmpeg on the computer); `record screen for 30s to demo.mkv` sets a length and a name |
 | `rename IMG_ to trip_ in ~/Pictures` | Previews every change, asks, renames; `undo` reverses it |
 | `remember the spare key is in the drawer` | Stores a note; `where is the spare key` finds it |
 | `ocr screen \| filter error \| count` | A pipe of three stages |
@@ -197,6 +198,19 @@ prompt after job output; color codes are removed from program output; the phone 
 single send-or-mic button, an app icon, the id `com.wyserian.assist`, and sends wake-word
 requests to the computer too when **Send to <computer>** is on; `just android-release` builds
 a signed APK; the docs are one file per topic.
+
+Unreleased on `main` since v0.12.0:
+
+- The CLI has 12 commands with singular names, grouped by what they act on: `assist job`
+  (with `log`, `stop`, `pause`, `resume`), `assist node` (with `pair`, `remove`), `assist fact`,
+  `assist run --explain` and `assist listen --enroll` replace the old separate commands. See
+  the [CLI reference](docs/guide.md#cli-reference).
+- `assist listen` prints the output of the jobs it starts.
+- A bare `open`, `close`, `call`, `text` or `search` asks for what is missing.
+- `stop recording` ends a recording on the computer or the phone; a stopped recording is
+  saved and playable.
+- [How assist works](docs/mindmap.md): a one-page map of commands, phrases and parts, also
+  as an [interactive, searchable page](docs/mindmap.html).
 
 ## Building from source
 

@@ -1,6 +1,6 @@
 # assist documentation
 
-The user and developer guide for assist 0.12.0. The project overview is in the
+The user and developer guide for assist 0.12.0 and the unreleased changes on `main`. The project overview is in the
 [README](../README.md); the design and its reasons are in [PLAN.md](../PLAN.md).
 
 The documentation is five files, one per topic, plus a one-page map of everything. Each

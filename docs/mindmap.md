@@ -145,7 +145,7 @@ Details: [How a request flows](development.md#how-a-request-flows),
   - Filler words ignored ("okay so can you ... please")
   - Phrases learned in the dashboard
 - **Dialog**
-  - Asks for missing slots: "Which app?", "To whom?"
+  - Asks for missing slots: "Which app?", "To whom?", also after a bare open, close, call, text or search
   - "Did you mean A or B?": pick `1`, `2` or the name
   - Corrections: "no, I meant dad"
   - Pronouns: "close it", "call him"
