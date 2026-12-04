@@ -2,8 +2,10 @@
 
 [search]
 slots = { query = "text" }
+ask = { query = "Search for what?" }
 reply = "Searching for {query}."
 phrases = [
     "(search|google|look up) (for)? .query.",
     "search the web for .query.",
+    "(search|google)",
 ]

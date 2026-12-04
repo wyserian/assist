@@ -7,6 +7,7 @@ confirm = "Text {contact}: {text}?"
 reply = "Sending."
 phrases = [
     "(send (a)? (message|text|sms)|text|message) (to)? .contact. ((saying|that) .text.)?",
+    "(send (a)? (message|text|sms)|text|message)",
 ]
 
 # WhatsApp opens the chat with the message typed in; you tap Send.
@@ -41,6 +42,7 @@ phrases = [
 
 [call]
 slots = { contact = "list:contacts" }
+ask = { contact = "Call whom?" }
 confirm = "Call {contact}?"
 reply = "Calling {contact}."
-phrases = ["(call|phone|ring|dial) .contact."]
+phrases = ["(call|phone|ring|dial) .contact.", "(call|dial)"]

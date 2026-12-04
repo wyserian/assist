@@ -292,3 +292,27 @@ command = "shutdown"
 text = "hey bee open notepad"
 command = "open_app"
 slots = { app = "notepad" }
+
+[[case]]
+text = "open"
+command = "open_app"
+
+[[case]]
+text = "close"
+command = "close_app"
+
+[[case]]
+text = "call"
+command = "call"
+
+[[case]]
+text = "text"
+command = "send_sms"
+
+[[case]]
+text = "send a message"
+command = "send_sms"
+
+[[case]]
+text = "search"
+command = "search"

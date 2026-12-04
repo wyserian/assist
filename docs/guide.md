@@ -450,10 +450,11 @@ often or are refused; see [Security](reference.md#the-policy-table).
 
 A question waits 60 seconds; after that "That question expired."
 
-When a request leaves out a slot, assist asks for it ("To whom?", "Which app?"). When a name
+When a request leaves out a slot, assist asks for it ("To whom?", "Which app?"), also for a
+bare `open`, `close`, `call`, `text` or `search`. When a name
 is close to several (`call sa` with Sam and Sarah), it asks which one.
 
-When nothing matches, typed text that looks like a shell command is offered for the system
+When nothing matches, typed text is offered for the system
 shell: `I don't know that command. Run "git pull" in the shell?` (only on the computer, and
 only when you type it). The sentence is also kept for the dashboard's "Not understood
 recently" list.

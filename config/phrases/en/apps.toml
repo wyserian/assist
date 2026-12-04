@@ -6,9 +6,10 @@ reply = "Opening {app}."
 phrases = [
     "(open|launch|start) (the)? .app. (app)?",
     "bring up .app.",
+    "(open|launch)",
 ]
 
 [close_app]
 slots = { app = "list:apps" }
 reply = "Closing {app}."
-phrases = ["(close|quit|exit) (the)? .app. (app)?"]
+phrases = ["(close|quit|exit) (the)? .app. (app)?", "(close|quit)"]
