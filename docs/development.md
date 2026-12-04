@@ -144,8 +144,10 @@ The full list is in [CLAUDE.md](../CLAUDE.md). The main ones:
   in the same commit.
 - Versions are shared by the whole workspace (`[workspace.package] version`) and tagged
   `vX.Y.Z` with an annotated tag. Its message is the release notes: a title line, the major
-  changes as users see them, then every commit since the previous tag, from
-  `git log --no-merges --format="- %h %s" vPREV..HEAD`.
+  changes as users see them, each ending with the short hashes of its commits, then
+  `Full changelog: https://github.com/wyserian/assist/compare/vPREV...vX.Y.Z`. List the
+  commits with `git log --no-merges --format="%h %s" vPREV..HEAD`; small commits with no
+  visible change need no line of their own.
 
 ## Adding a language
 
