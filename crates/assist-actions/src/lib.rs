@@ -28,6 +28,8 @@ pub mod project;
 #[cfg(feature = "record")]
 pub mod record;
 pub mod record_spec;
+#[cfg(feature = "recordings")]
+pub mod recordings;
 #[cfg(feature = "rename")]
 pub mod rename;
 #[cfg(feature = "scan")]

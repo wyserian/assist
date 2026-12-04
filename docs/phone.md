@@ -117,7 +117,8 @@ opens it listening.
 | `lock the phone` | Needs the Assist accessibility service |
 | `take a screenshot` | Saved to the gallery in `Pictures/Assist`; needs the accessibility service and Android 11 |
 | `read the screen` | Reads the text on the screen (screen only, not image files) |
-| `record screen for 30s`, `record audio for 2 min` | Asks Android for screen capture each time |
+| `record screen for 30s`, `record audio for 2 min` | Asks Android for screen capture each time; saved to `Movies/Assist` or `Music/Assist` |
+| `stop recording` | Ends the recording and saves it, like Stop in its notification |
 | `remember ...`, `where is ...`, `forget ...` | Notes stay on the phone |
 | Pipes, e.g. `read the screen \| filter total` | The text transforms work on the phone too |
 

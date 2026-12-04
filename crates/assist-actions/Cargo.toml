@@ -18,7 +18,9 @@ transforms = ["dep:regex", "dep:tokio"]
 facts = ["dep:windows"]
 rename = ["dep:serde", "dep:serde_json", "dep:tokio"]
 screen = ["dep:xcap", "dep:windows", "dep:tokio"]
-record = ["shell"]
+record = ["shell", "recordings"]
+# The list of recordings in progress and "stop recording" (the computer's and the phone's record).
+recordings = ["dep:tokio"]
 # Off by default: it links the speech models (sherpa-onnx); assist-cli turns it on with voice.
 transcribe = ["shell", "dep:assist-voice"]
 processes = ["dep:sysinfo", "dep:windows"]

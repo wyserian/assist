@@ -563,9 +563,10 @@ background lane.
   `2 min`, `1 hour`, at most 4 hours. Without `for` it records until you say "stop recording"
   (or stop the job), and at most for `[jobs] timeout` (10 minutes by default); a longer `for`
   needs a longer timeout. Needs `ffmpeg` on the computer.
-- `stop recording` ends every recording on the computer; the job ends as done. However a
-  recording ends (this, stopping its job, its timeout), ffmpeg gets a few seconds to finish
-  the file, so it stays playable. On the phone, use Stop in the recording notification.
+- `stop recording` ends every recording on the device you say it to, computer or phone, and
+  saves it; the job ends as done. On the phone, Stop in the recording notification does the
+  same. On the computer, however a recording ends (this, stopping its job, its timeout),
+  ffmpeg gets a few seconds to finish the file, so it stays playable.
 - `transcribe <file>` writes the speech in an audio file as text, one line per sentence,
   with the same offline model as `assist listen`. WAV is read directly; other formats go
   through ffmpeg.
@@ -694,7 +695,7 @@ These work as stages after `|` (see [Pipes and automation](#pipes)):
 | set_volume, lock | | | yes | yes |
 | screenshot, ocr | yes | screenshot needs xcap libraries | yes | |
 | record | yes (ffmpeg) | yes (ffmpeg) | yes | |
-| stop_recording | yes | yes | | |
+| stop_recording | yes | yes | yes | |
 | transcribe | yes | yes | | |
 | rename, undo | yes | yes | | |
 | build_project, test_project, lint_project | yes | yes | | |

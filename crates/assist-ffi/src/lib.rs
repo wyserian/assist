@@ -741,6 +741,32 @@ mod tests {
     }
 
     #[test]
+    fn stop_recording_saves_the_recording_and_ends_its_job_as_done() {
+        let phone = Arc::new(FakePhone::default());
+        let (assistant, dir) = start("stop-record", Arc::clone(&phone));
+        let job = assistant.say("record audio".to_owned()).jobs[0].id;
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        let stop = assistant.say("stop recording".to_owned());
+        let stopped = wait(&assistant, stop.jobs[0].id);
+        assert_eq!(stopped.lines, ["Stopped the recording."], "{stopped:?}");
+        let recorded = wait(&assistant, job);
+        assert_eq!(recorded.state, "done", "{recorded:?}");
+        assert!(
+            recorded
+                .lines
+                .iter()
+                .any(|l| l == "Saved Music/Assist/saved."),
+            "{recorded:?}"
+        );
+        let again = assistant.say("stop recording".to_owned());
+        let idle = wait(&assistant, again.jobs[0].id);
+        assert_eq!(idle.lines, ["Nothing is recording."], "{idle:?}");
+        let log = phone.0.lock().unwrap().clone();
+        assert_eq!(log, ["record Audio assist-1.m4a", "stop recording"]);
+        finish(assistant, dir);
+    }
+
+    #[test]
     fn a_low_battery_rule_speaks_on_the_phone() {
         let phone = Arc::new(FakePhone::default());
         let dir = std::env::temp_dir().join(format!("assist-ffi-facts-{}", std::process::id()));

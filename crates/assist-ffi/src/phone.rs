@@ -1,5 +1,5 @@
 //! Phone actions (PLAN.md section 7.2): open an app, call, text, WhatsApp, set the volume, lock the
-//! screen, take a screenshot, read the screen and record. Policy, confirmation, contact
+//! screen, take a screenshot, read the screen, record and stop recording. Policy, confirmation, contact
 //! matching, OCR and how long a recording runs stay in the core; the app does the platform
 //! call through [`Phone`], which Kotlin implements.
 
@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use assist_actions::record_spec::{Kind, Spec};
+use assist_actions::recordings::Recordings;
 use assist_core::action::{Action, ActionError, BoxFuture, Chunk, Input, JobCtx, Manifest, Output};
 use assist_core::normalize::normalize;
 use assist_net::commands::{PHONE, RECORD};
@@ -87,6 +88,7 @@ pub(crate) fn capabilities() -> Vec<String> {
 
 /// The phone actions, calling `phone`.
 pub fn all(phone: &Arc<dyn Phone>) -> Vec<Arc<dyn Action>> {
+    let recordings = Recordings::default();
     PHONE
         .into_iter()
         .filter(|manifest| manifest.name != RECORD.name)
@@ -96,9 +98,13 @@ pub fn all(phone: &Arc<dyn Phone>) -> Vec<Arc<dyn Action>> {
                 phone: Arc::clone(phone),
             }) as Arc<dyn Action>
         })
-        .chain([Arc::new(Record {
-            phone: Arc::clone(phone),
-        }) as Arc<dyn Action>])
+        .chain([
+            recordings.stop_action(),
+            Arc::new(Record {
+                phone: Arc::clone(phone),
+                recordings,
+            }) as Arc<dyn Action>,
+        ])
         .collect()
 }
 
@@ -248,9 +254,10 @@ impl Action for PhoneAction {
 }
 
 /// `record screen|audio [for <length>] [to <file>]` on the phone: the core keeps the length
-/// and the stop; the app records into the gallery.
+/// and the stop ("stop recording", or the job's); the app records into the gallery.
 struct Record {
     phone: Arc<dyn Phone>,
+    recordings: Recordings,
 }
 
 /// Stops the app's recorder when the job ends any way, also when the scheduler drops the
@@ -288,6 +295,7 @@ impl Action for Record {
 
     fn run(&self, ctx: JobCtx, _input: Input, out: Output) -> BoxFuture<Result<(), ActionError>> {
         let phone = Arc::clone(&self.phone);
+        let recordings = self.recordings.clone();
         Box::pin(async move {
             let spec = Spec::parse(ctx.plan.slots.get("spec").map_or("", String::as_str))
                 .map_err(ActionError::new)?;
@@ -304,14 +312,20 @@ impl Action for Record {
                     .map_err(|err| ActionError::new(err.to_string()))?
                     .map_err(|err| ActionError::new(err.to_string()))?;
             let recorder = Recorder { phone: Some(phone) };
+            let (stop, _listed) = recordings.add(job);
             let _ = out
                 .send(Chunk::Info(format!(
-                    "Recording {said} to {target}; stop the job to end it."
+                    "Recording {said} to {target}; say \"stop recording\" to end it."
                 )))
                 .await;
             match spec.length {
-                Some(length) => tokio::time::sleep(length).await,
-                None => ctx.cancel.cancelled().await,
+                Some(length) => {
+                    tokio::select! {
+                        () = tokio::time::sleep(length) => {}
+                        () = stop.notified() => {}
+                    }
+                }
+                None => stop.notified().await,
             }
             let saved = recorder.finish().await?;
             let _ = out.send(Chunk::Info(format!("Saved {saved}."))).await;
